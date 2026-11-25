@@ -1,0 +1,12 @@
+{
+  "name": "aangan-db-tests",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test --test-concurrency=1 db.test.mjs"
+  },
+  "devDependencies": {
+    "embedded-postgres": "17.5.0-beta.15",
+    "pg": "^8.13.1"
+  }
+}

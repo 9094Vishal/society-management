@@ -1,0 +1,18 @@
+# Local settings and secrets
+env/*.json
+!env/*.example.json
+.env
+.env.*
+
+# Dart / Flutter
+.dart_tool/
+build/
+*.iml
+.idea/
+
+# Node
+node_modules/
+
+# OS
+.DS_Store
+Thumbs.db

@@ -1,0 +1,206 @@
+{
+  "@@locale": "en",
+  "appName": "Aangan",
+  "loginTitle": "Log in with your mobile number",
+  "phoneLabel": "Mobile number",
+  "sendOtp": "Send OTP",
+  "otpLabel": "6-digit OTP",
+  "verify": "Verify",
+  "demoModeNotice": "Demo mode: no backend connected. Any 10-digit number and OTP 123456 will work.",
+  "chooseRole": "Continue as",
+  "roleResident": "Resident",
+  "roleGuard": "Guard",
+  "navHome": "Home",
+  "navVisitors": "Visitors",
+  "navDues": "Dues",
+  "navHelpdesk": "Helpdesk",
+  "duesTitle": "Maintenance dues",
+  "payNow": "Pay now",
+  "preapproveGuest": "Pre-approve a guest",
+  "raiseComplaint": "Raise a complaint",
+  "sos": "SOS",
+  "guardNewVisitor": "New visitor",
+  "guardDelivery": "Delivery",
+  "guardDailyHelp": "Daily help",
+  "guardEnterCode": "Enter guest code",
+  "approve": "Approve",
+  "deny": "Deny",
+  "logout": "Log out",
+  "adminDashboard": "Dashboard",
+  "adminBilling": "Billing",
+  "adminMembers": "Members",
+  "adminHelpdesk": "Helpdesk",
+  "adminNotices": "Notices",
+  "collectionRate": "Collection this month",
+  "openTickets": "Open complaints",
+  "visitorsToday": "Visitors today",
+  "chooseSociety": "Choose a society",
+  "noMemberships": "Your mobile number isn't linked to a society yet. Ask your committee to add you.",
+  "switchSociety": "Switch society",
+  "retry": "Try again",
+  "loadFailed": "Couldn't load. Check your connection and try again.",
+  "setupTitle": "Set up your society",
+  "setupIntro": "You'll be the admin. You can add committee members later.",
+  "societyName": "Society name",
+  "legalName": "Registered name (optional)",
+  "registrationNumber": "Registration number (optional)",
+  "stateLabel": "State",
+  "stateMH": "Maharashtra",
+  "stateGJ": "Gujarat",
+  "city": "City",
+  "address": "Address (optional)",
+  "createSociety": "Create society",
+  "requiredField": "Required",
+  "membersEmpty": "No flats yet. Import them from Excel to get started.",
+  "downloadTemplate": "Download template",
+  "importExcel": "Import from Excel",
+  "colFlat": "Flat",
+  "colFloor": "Floor",
+  "colArea": "Area (sq ft)",
+  "colType": "Type",
+  "colOwners": "Owners",
+  "colTenants": "Tenants",
+  "colInvites": "Invites",
+  "flatCount": "{count, plural, =1{1 flat} other{{count} flats}}",
+  "@flatCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importPreviewTitle": "Check before importing",
+  "importOwners": "{count, plural, =1{1 owner to invite} other{{count} owners to invite}}",
+  "@importOwners": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importTenants": "{count, plural, =1{1 tenant to invite} other{{count} tenants to invite}}",
+  "@importTenants": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importDues": "Opening dues {amount}",
+  "@importDues": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "importErrorsTitle": "{count, plural, =1{1 problem to fix} other{{count} problems to fix}}",
+  "@importErrorsTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importErrorsHelp": "Fix these in your sheet and import it again. Nothing has been saved.",
+  "importWarningsTitle": "{count, plural, =1{1 warning} other{{count} warnings}}",
+  "@importWarningsTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importConfirm": "{count, plural, =1{Import 1 flat} other{Import {count} flats}}",
+  "@importConfirm": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importDone": "Imported: {created} new flats, {updated} updated, {invites} invites.",
+  "@importDone": {
+    "placeholders": {
+      "created": {
+        "type": "int"
+      },
+      "updated": {
+        "type": "int"
+      },
+      "invites": {
+        "type": "int"
+      }
+    }
+  },
+  "cancel": "Cancel",
+  "issueRow": "Row {row}",
+  "@issueRow": {
+    "placeholders": {
+      "row": {
+        "type": "int"
+      }
+    }
+  },
+  "issueNotExcel": "This isn't an Excel .xlsx file. In Excel, use Save As and choose Excel Workbook.",
+  "issueNoHeader": "Couldn't find a Flat number column. Start from the template.",
+  "issueEmpty": "The sheet has no flats in it.",
+  "issueTooMany": "Import at most 5,000 flats at a time.",
+  "issueMissingNumber": "Flat number is missing.",
+  "issueDuplicate": "{flat} is also on row {other}.",
+  "@issueDuplicate": {
+    "placeholders": {
+      "flat": {
+        "type": "String"
+      },
+      "other": {
+        "type": "int"
+      }
+    }
+  },
+  "issueInvalidPhone": "\"{value}\" isn't a valid 10-digit mobile number.",
+  "@issueInvalidPhone": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "issueInvalidNumber": "\"{value}\" isn't a valid number.",
+  "@issueInvalidNumber": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "issueInvalidAmount": "\"{value}\" isn't a valid amount.",
+  "@issueInvalidAmount": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "issueSamePhone": "Owner and tenant have the same mobile number.",
+  "issueNameWithoutPhone": "No mobile number, so this person won't be invited.",
+  "fieldFile": "File",
+  "fieldBlock": "Block",
+  "fieldNumber": "Flat number",
+  "fieldFloor": "Floor",
+  "fieldArea": "Carpet area",
+  "fieldType": "Flat type",
+  "fieldOwnerName": "Owner name",
+  "fieldOwnerPhone": "Owner mobile",
+  "fieldTenantName": "Tenant name",
+  "fieldTenantPhone": "Tenant mobile",
+  "fieldBalance": "Opening balance",
+  "importFailed": "Import failed: {reason}",
+  "@importFailed": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  }
+}

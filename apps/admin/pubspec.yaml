@@ -1,0 +1,25 @@
+name: aangan_admin
+description: Aangan web console for committees and managers.
+publish_to: none
+version: 0.1.0+1
+resolution: workspace
+environment:
+  sdk: ^3.11.0
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  aangan_core:
+    path: ../../packages/core
+  flutter_riverpod: ^2.6.1
+  go_router: ^14.6.0
+  supabase_flutter: ^2.8.0
+  file_picker: ^13.4.1
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  excel: ^4.0.6
+flutter:
+  uses-material-design: true
