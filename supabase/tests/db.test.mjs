@@ -1004,3 +1004,119 @@ test('SMS fallback picks each unanswered request once, after 30 seconds', async 
     await db.query('rollback');
   }
 });
+
+// ---------------------------------------------------------------------------
+// Sprint 6: billing heads, invoice runs, ledger posting
+// Society: Sunrise Heights (GJ) from the sprint-1 tests. A-101 (875 sq ft,
+// tenant invited, opening dues 5,000), A-102 (900 sq ft, 1,200 advance),
+// Shop 1 (no carpet area). Admin: priya.
+// ---------------------------------------------------------------------------
+const s6 = {};
+const acct = (code) => one(`select id from accounts where society_id = $1 and code = $2`, [newSociety, code]).then((r) => r.id);
+
+test('billing heads need an account; Maharashtra caps non-occupancy at 10%', async () => {
+  s6.income = await acct('4100');
+  s6.sinking = await acct('3100');
+  await commitAs(s1ids.priya, () => db.query(`
+    insert into billing_heads (society_id, name, method, rate_paise, income_account_id, sort_order) values
+      ($1, 'Maintenance', 'per_sqft', 300, $2, 1),
+      ($1, 'Sinking fund', 'fixed', 50000, $3, 2)`, [newSociety, s6.income, s6.sinking]));
+  await commitAs(s1ids.priya, () => db.query(`
+    insert into billing_heads (society_id, name, method, rate_paise, rate_bp, income_account_id, sort_order)
+    values ($1, 'Non-occupancy', 'non_occupancy', 0, 1000, $2, 3)`, [newSociety, s6.income]));
+
+  await as(s1ids.priya, () => assert.rejects(
+    db.query(`insert into billing_heads (society_id, name, method, rate_paise) values ($1, 'X', 'fixed', 100)`, [newSociety]),
+    /choose the account/));
+  await as(s1ids.meera, () => assert.rejects(
+    db.query(`insert into billing_heads (society_id, name, method, rate_paise, income_account_id) values ($1, 'X', 'fixed', 100, $2)`, [newSociety, s6.income]),
+    /row-level security/));
+  // Society 1 is in Maharashtra.
+  await as(ids.mgr, () => assert.rejects(
+    db.query(`insert into billing_heads (society_id, name, method, rate_paise, rate_bp, income_account_id) values ($1, 'NOC', 'non_occupancy', 0, 1500, $2)`, [ids.s1, ids.income]),
+    /Maharashtra caps non-occupancy/));
+  // An account from another society cannot be used.
+  await as(s1ids.priya, () => assert.rejects(
+    db.query(`insert into billing_heads (society_id, name, method, rate_paise, income_account_id) values ($1, 'X', 'fixed', 100, $2)`, [newSociety, ids.income]),
+    /foreign key/));
+});
+
+test('the preview shows every flat\'s bill, and flags flats missing an area', async () => {
+  const lines = await as(s1ids.priya, () => rows(`select unit_label, head_name, amount_paise from preview_invoice_run($1, 3)`, [newSociety]));
+  const byFlat = (label) => Object.fromEntries(lines.filter((l) => l.unit_label === label).map((l) => [l.head_name, l.amount_paise && Number(l.amount_paise)]));
+  // A-101: 875 x 3 = 2,625 a month; tenant, so 10% of (2,625 + 500) = 312.50 a month. Three months, rounded to the rupee.
+  assert.deepEqual(byFlat('A-101'), { Maintenance: 787500, 'Sinking fund': 150000, 'Non-occupancy': 93800 });
+  assert.deepEqual(byFlat('A-102'), { Maintenance: 810000, 'Sinking fund': 150000 });
+  assert.deepEqual(byFlat('Shop 1'), { Maintenance: null, 'Sinking fund': 150000 });
+  await as(s1ids.meera, () => assert.rejects(db.query(`select * from preview_invoice_run($1, 3)`, [newSociety]), /only the committee/));
+});
+
+test('a run is a draft until issued; residents do not see drafts; periods cannot overlap', async () => {
+  const run = await commitAs(s1ids.priya, () => one(`select * from create_invoice_run($1, '2027-04-01', 3, '2027-04-15')`, [newSociety]));
+  s6.run = run;
+  assert.deepEqual([run.status, run.invoice_count, Number(run.total_paise)], ['draft', 3, 787500 + 150000 + 93800 + 810000 + 150000 + 150000]);
+  await as(s1ids.meera, async () => assert.equal((await rows('select id from invoices where run_id = $1', [run.id])).length, 0));
+  await as(s1ids.priya, () => assert.rejects(
+    db.query(`select create_invoice_run($1, '2027-05-01', 1, '2027-05-15')`, [newSociety]), /already a bill for part of this period/));
+  await as(s1ids.meera, () => assert.rejects(
+    db.query(`select create_invoice_run($1, '2027-07-01', 1, '2027-07-15')`, [newSociety]), /only the committee/));
+  await as(s1ids.priya, () => assert.rejects(
+    db.query(`select create_invoice_run($1, '2027-07-15', 1, '2027-07-20')`, [newSociety]), /check constraint/)); // runs start on the 1st
+});
+
+test('issuing numbers the invoices in flat order and posts them to the ledger', async () => {
+  await commitAs(s1ids.priya, () => db.query('select issue_invoice_run($1)', [s6.run.id]));
+  await as(s1ids.priya, async () => {
+    // Numbered in the financial year of the day they are issued (today).
+    s6.fy = (await one(`select financial_year(least(current_date, '2027-04-15'::date)) as fy`)).fy;
+    const invs = await rows(`select number, status from invoices where run_id = $1 order by number`, [s6.run.id]);
+    assert.deepEqual(invs, [1, 2, 3].map((n) => ({ number: `INV/${s6.fy}/000${n}`, status: 'issued' })));
+    // Sinking fund credited to its own fund account, not income.
+    const sinking = await one(`select sum(credit_paise)::bigint as c from journal_lines where account_id = $1`, [s6.sinking]);
+    assert.equal(Number(sinking.c), 450000);
+    await db.query('savepoint s');
+    await assert.rejects(db.query('select issue_invoice_run($1)', [s6.run.id]), /already issued/);
+    await db.query('rollback to savepoint s');
+    await assert.rejects(db.query('select cancel_invoice_run($1)', [s6.run.id]), /credit note/);
+  });
+  // Meera (A-101): opening 5,000 + 7,875 + 1,500 + 938 = 15,313.
+  await as(s1ids.meera, async () => {
+    assert.equal(Number((await one(`select unit_balance(id) as b from units where society_id = $1 and number = '101'`, [newSociety])).b), 1531300);
+    const mine = await rows(`select number, total_paise from invoices where society_id = $1`, [newSociety]);
+    assert.deepEqual(mine, [{ number: `INV/${s6.fy}/0001`, total_paise: '1031300' }]);
+    assert.equal((await rows('select id from invoice_lines')).length, 3);
+    await assert.rejects(db.query(`select unit_balance(id) from units where society_id = $1 and number = '102'`, [newSociety]), /not your flat/);
+  });
+});
+
+test('draft runs can be cancelled and redone', async () => {
+  const july = await commitAs(s1ids.priya, () => one(`select * from create_invoice_run($1, '2027-07-01', 1, '2027-07-15')`, [newSociety]));
+  await commitAs(s1ids.priya, () => db.query('select cancel_invoice_run($1)', [july.id]));
+  await as(s1ids.priya, async () => assert.equal((await rows('select id from invoices where run_id = $1', [july.id])).length, 0));
+  const again = await commitAs(s1ids.priya, () => one(`select * from create_invoice_run($1, '2027-07-01', 1, '2027-07-15')`, [newSociety]));
+  assert.equal(again.status, 'draft');
+  await commitAs(s1ids.priya, () => db.query('select cancel_invoice_run($1)', [again.id]));
+});
+
+test('one-off charges are issued and posted at once; the committee sees every flat\'s dues', async () => {
+  const shop = (await as(s1ids.priya, () => one(`select id from units where society_id = $1 and number = 'Shop 1'`, [newSociety]))).id;
+  const inv = await commitAs(s1ids.priya, () => one(
+    `select * from create_one_off_invoice($1, 'Signboard fee', 100000, '4100', current_date + 15)`, [shop]));
+  assert.equal(inv.status, 'issued');
+  assert.match(inv.number, /^INV\/\d{4}-\d{2}\/0004$/);
+  await as(s1ids.priya, () => assert.rejects(db.query(`select create_one_off_invoice($1, 'X', 0, '4100', current_date)`, [shop]), /more than 0/));
+  await as(s1ids.priya, () => assert.rejects(db.query(`select create_one_off_invoice($1, 'X', 100, '1100', current_date)`, [shop]), /income or fund account/));
+
+  const balances = await as(s1ids.priya, () => rows(`select unit_label, balance_paise from society_balances($1)`, [newSociety]));
+  assert.deepEqual(balances.map((b) => [b.unit_label, Number(b.balance_paise)]), [
+    ['A-101', 1531300],
+    ['A-102', -120000 + 810000 + 150000],
+    ['Shop 1', 150000 + 100000],
+  ]);
+  await as(s1ids.meera, () => assert.rejects(db.query(`select * from society_balances($1)`, [newSociety]), /only the committee/));
+});
+
+test('invoice numbers restart each financial year (April to March)', async () => {
+  const fy = await rows(`select financial_year('2028-03-31') as a, financial_year('2028-04-01') as b, financial_year('2027-12-01') as c`);
+  assert.deepEqual(fy[0], { a: '2027-28', b: '2028-29', c: '2027-28' });
+});

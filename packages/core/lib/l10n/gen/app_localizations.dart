@@ -1895,6 +1895,258 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Vehicle'**
   String get gateKindVehicle;
+
+  /// No description provided for @billingHeads.
+  ///
+  /// In en, this message translates to:
+  /// **'Billing heads'**
+  String get billingHeads;
+
+  /// No description provided for @addHead.
+  ///
+  /// In en, this message translates to:
+  /// **'Add billing head'**
+  String get addHead;
+
+  /// No description provided for @headMethod.
+  ///
+  /// In en, this message translates to:
+  /// **'How it is charged'**
+  String get headMethod;
+
+  /// No description provided for @methodFixed.
+  ///
+  /// In en, this message translates to:
+  /// **'Fixed per flat'**
+  String get methodFixed;
+
+  /// No description provided for @methodPerSqft.
+  ///
+  /// In en, this message translates to:
+  /// **'Per sq ft of carpet area'**
+  String get methodPerSqft;
+
+  /// No description provided for @methodNonOccupancy.
+  ///
+  /// In en, this message translates to:
+  /// **'Non-occupancy (% of service charges, flats with tenants)'**
+  String get methodNonOccupancy;
+
+  /// No description provided for @rateRupees.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount per month (₹)'**
+  String get rateRupees;
+
+  /// No description provided for @ratePerSqft.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate per sq ft per month (₹)'**
+  String get ratePerSqft;
+
+  /// No description provided for @ratePercent.
+  ///
+  /// In en, this message translates to:
+  /// **'Percent of service charges'**
+  String get ratePercent;
+
+  /// No description provided for @creditTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Credited to'**
+  String get creditTo;
+
+  /// No description provided for @noHeads.
+  ///
+  /// In en, this message translates to:
+  /// **'No billing heads yet. Add maintenance, sinking fund and the rest.'**
+  String get noHeads;
+
+  /// No description provided for @headRateFixed.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} a month'**
+  String headRateFixed(String amount);
+
+  /// No description provided for @headRatePerSqft.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} per sq ft a month'**
+  String headRatePerSqft(String amount);
+
+  /// No description provided for @headRatePercent.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% of service charges'**
+  String headRatePercent(String percent);
+
+  /// No description provided for @billsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Bills'**
+  String get billsTitle;
+
+  /// No description provided for @newBill.
+  ///
+  /// In en, this message translates to:
+  /// **'New bill'**
+  String get newBill;
+
+  /// No description provided for @firstMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'First month'**
+  String get firstMonth;
+
+  /// No description provided for @periodLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Period'**
+  String get periodLabel;
+
+  /// No description provided for @monthsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 month} other{{count} months}}'**
+  String monthsCount(int count);
+
+  /// No description provided for @dueDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Due date'**
+  String get dueDate;
+
+  /// No description provided for @previewBill.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview'**
+  String get previewBill;
+
+  /// No description provided for @previewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Bill preview'**
+  String get previewTitle;
+
+  /// No description provided for @missingArea.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 flat has no carpet area, so per-sq-ft charges are left out for it.} other{{count} flats have no carpet area, so per-sq-ft charges are left out for them.}}'**
+  String missingArea(int count);
+
+  /// No description provided for @colTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Total'**
+  String get colTotal;
+
+  /// No description provided for @createDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Save as draft'**
+  String get createDraft;
+
+  /// No description provided for @issueBills.
+  ///
+  /// In en, this message translates to:
+  /// **'Issue'**
+  String get issueBills;
+
+  /// No description provided for @issueConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Issue {count} bills totalling {amount}? Issued bills are posted to the accounts and cannot be cancelled.'**
+  String issueConfirm(int count, String amount);
+
+  /// No description provided for @runDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Draft'**
+  String get runDraft;
+
+  /// No description provided for @runIssued.
+  ///
+  /// In en, this message translates to:
+  /// **'Issued'**
+  String get runIssued;
+
+  /// No description provided for @runSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} bills · {amount}'**
+  String runSummary(int count, String amount);
+
+  /// No description provided for @noBills.
+  ///
+  /// In en, this message translates to:
+  /// **'No bills yet.'**
+  String get noBills;
+
+  /// No description provided for @adminDues.
+  ///
+  /// In en, this message translates to:
+  /// **'Dues'**
+  String get adminDues;
+
+  /// No description provided for @oneOffCharge.
+  ///
+  /// In en, this message translates to:
+  /// **'One-off charge'**
+  String get oneOffCharge;
+
+  /// No description provided for @chargeDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'What is it for?'**
+  String get chargeDescription;
+
+  /// No description provided for @amountRupees.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount (₹)'**
+  String get amountRupees;
+
+  /// No description provided for @colBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Balance'**
+  String get colBalance;
+
+  /// No description provided for @advanceAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} advance'**
+  String advanceAmount(String amount);
+
+  /// No description provided for @youOwe.
+  ///
+  /// In en, this message translates to:
+  /// **'You owe'**
+  String get youOwe;
+
+  /// No description provided for @nothingDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing due'**
+  String get nothingDue;
+
+  /// No description provided for @paidAhead.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid in advance: {amount}'**
+  String paidAhead(String amount);
+
+  /// No description provided for @invoiceDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Due {date}'**
+  String invoiceDue(String date);
+
+  /// No description provided for @payComingSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Online payment is coming soon. Pay the society office for now.'**
+  String get payComingSoon;
 }
 
 class _AppLocalizationsDelegate

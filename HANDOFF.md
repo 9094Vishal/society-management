@@ -69,6 +69,13 @@ decisions; Claude proposed the MVP split on request.
   of expired records and photo files. Admin console has a Gates page.
   Bug caught by tests: the purge returned null photo paths (RETURNING gives
   the new value), so photo files would never have been deleted.
+- **Sprint 6 built early (3 Dec 2026):** billing heads (fixed, per sq ft,
+  non-occupancy as % of service charges for tenanted flats; Maharashtra 10%
+  cap enforced), invoice runs (preview, draft, issue; 1/3/6/12 months),
+  invoice numbers per financial year (INV/2026-27/0001), ledger posting
+  (receivable per flat, each head to its income or fund account), one-off
+  charges, dues per flat for the committee, and the resident Dues tab with
+  real balance and bills. Admin console has a Billing page.
 - **Watch:** one mobile test run failed once (13 of 14) and could not be
   reproduced in 16 reruns. If it recurs, capture the output with
   `flutter test --reporter expanded`.
@@ -80,8 +87,8 @@ decisions; Claude proposed the MVP split on request.
   once the brand is decided. Register Android app `com.aangan.aangan_mobile`
   and iOS app `com.aangan.aanganMobile` (these ids are permanent once the app
   is published, so rename them first if the brand changes).
-- **Next: Sprint 6** — billing heads, invoice runs, ledger posting. See the
-  sprint table in docs/mvp-scope.md.
+- **Next: Sprint 7** — online payment (payment aggregator sandbox), webhook,
+  receipts, allocation to invoices. Needs a Razorpay or Cashfree sandbox key.
 
 Long-lead items to start in parallel (see docs/mvp-scope.md): TRAI DLT SMS
 sender ID, Razorpay/Cashfree sandbox, Play/Apple developer accounts (D-U-N-S),

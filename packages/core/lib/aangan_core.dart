@@ -23,3 +23,5 @@ export 'src/push/push_service.dart';
 export 'src/models/passes.dart';
 export 'src/data/gate_offline.dart';
 export 'src/models/gates.dart';
+export 'src/data/billing_repository.dart';
+export 'src/models/billing.dart';

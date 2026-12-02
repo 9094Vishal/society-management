@@ -1107,4 +1107,167 @@ class AppLocalizationsMr extends AppLocalizations {
 
   @override
   String get gateKindVehicle => 'वाहन';
+
+  @override
+  String get billingHeads => 'बिलिंग शीर्ष';
+
+  @override
+  String get addHead => 'शीर्ष जोडा';
+
+  @override
+  String get headMethod => 'कसे आकारले जाईल';
+
+  @override
+  String get methodFixed => 'प्रत्येक फ्लॅटसाठी ठरावीक रक्कम';
+
+  @override
+  String get methodPerSqft => 'कार्पेट एरियाच्या प्रति चौ. फूट';
+
+  @override
+  String get methodNonOccupancy =>
+      'नॉन-ऑक्युपन्सी (सेवा शुल्काचे %, भाडेकरू असलेले फ्लॅट)';
+
+  @override
+  String get rateRupees => 'दरमहा रक्कम (₹)';
+
+  @override
+  String get ratePerSqft => 'प्रति चौ. फूट दरमहा दर (₹)';
+
+  @override
+  String get ratePercent => 'सेवा शुल्काची टक्केवारी';
+
+  @override
+  String get creditTo => 'कोणत्या खात्यात';
+
+  @override
+  String get noHeads =>
+      'अजून एकही शीर्ष नाही. देखभाल, सिंकिंग फंड इत्यादी जोडा.';
+
+  @override
+  String headRateFixed(String amount) {
+    return '$amount दरमहा';
+  }
+
+  @override
+  String headRatePerSqft(String amount) {
+    return '$amount प्रति चौ. फूट दरमहा';
+  }
+
+  @override
+  String headRatePercent(String percent) {
+    return 'सेवा शुल्काच्या $percent%';
+  }
+
+  @override
+  String get billsTitle => 'बिले';
+
+  @override
+  String get newBill => 'नवीन बिल';
+
+  @override
+  String get firstMonth => 'पहिला महिना';
+
+  @override
+  String get periodLabel => 'कालावधी';
+
+  @override
+  String monthsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count महिने',
+      one: '1 महिना',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dueDate => 'देय तारीख';
+
+  @override
+  String get previewBill => 'आधी पाहा';
+
+  @override
+  String get previewTitle => 'बिलाचे पूर्वावलोकन';
+
+  @override
+  String missingArea(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count फ्लॅटचा कार्पेट एरिया नाही, म्हणून त्यांवर प्रति चौ. फूट शुल्क लावलेले नाही.',
+      one:
+          '1 फ्लॅटचा कार्पेट एरिया नाही, म्हणून त्यावर प्रति चौ. फूट शुल्क लावलेले नाही.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get colTotal => 'एकूण';
+
+  @override
+  String get createDraft => 'मसुदा म्हणून सेव्ह करा';
+
+  @override
+  String get issueBills => 'जारी करा';
+
+  @override
+  String issueConfirm(int count, String amount) {
+    return 'एकूण $amount ची $count बिले जारी करायची? जारी केलेली बिले हिशेबात नोंदवली जातात आणि रद्द करता येत नाहीत.';
+  }
+
+  @override
+  String get runDraft => 'मसुदा';
+
+  @override
+  String get runIssued => 'जारी';
+
+  @override
+  String runSummary(int count, String amount) {
+    return '$count बिले · $amount';
+  }
+
+  @override
+  String get noBills => 'अजून एकही बिल नाही.';
+
+  @override
+  String get adminDues => 'थकबाकी';
+
+  @override
+  String get oneOffCharge => 'एकवेळचे शुल्क';
+
+  @override
+  String get chargeDescription => 'कशासाठी?';
+
+  @override
+  String get amountRupees => 'रक्कम (₹)';
+
+  @override
+  String get colBalance => 'शिल्लक';
+
+  @override
+  String advanceAmount(String amount) {
+    return '$amount आगाऊ';
+  }
+
+  @override
+  String get youOwe => 'तुमची थकबाकी';
+
+  @override
+  String get nothingDue => 'काहीही थकबाकी नाही';
+
+  @override
+  String paidAhead(String amount) {
+    return 'आगाऊ भरले: $amount';
+  }
+
+  @override
+  String invoiceDue(String date) {
+    return 'देय $date';
+  }
+
+  @override
+  String get payComingSoon =>
+      'ऑनलाइन पेमेंट लवकरच येत आहे. तोपर्यंत सोसायटी ऑफिसमध्ये भरा.';
 }

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'members/members_page.dart';
+import 'billing/billing_page.dart';
 import 'members/gates_page.dart';
 import 'members/staff_page.dart';
 
@@ -34,6 +35,7 @@ class _ConsoleShellState extends ConsumerState<ConsoleShell> {
     final wide = MediaQuery.sizeOf(context).width >= 800;
     final body = switch (_section) {
       0 => const _Dashboard(),
+      1 => BillingPage(societyId: widget.membership.societyId),
       2 => MembersPage(societyId: widget.membership.societyId),
       3 => StaffPage(societyId: widget.membership.societyId),
       4 => GatesPage(societyId: widget.membership.societyId),

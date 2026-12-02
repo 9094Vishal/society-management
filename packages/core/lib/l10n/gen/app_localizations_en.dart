@@ -1106,4 +1106,167 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get gateKindVehicle => 'Vehicle';
+
+  @override
+  String get billingHeads => 'Billing heads';
+
+  @override
+  String get addHead => 'Add billing head';
+
+  @override
+  String get headMethod => 'How it is charged';
+
+  @override
+  String get methodFixed => 'Fixed per flat';
+
+  @override
+  String get methodPerSqft => 'Per sq ft of carpet area';
+
+  @override
+  String get methodNonOccupancy =>
+      'Non-occupancy (% of service charges, flats with tenants)';
+
+  @override
+  String get rateRupees => 'Amount per month (₹)';
+
+  @override
+  String get ratePerSqft => 'Rate per sq ft per month (₹)';
+
+  @override
+  String get ratePercent => 'Percent of service charges';
+
+  @override
+  String get creditTo => 'Credited to';
+
+  @override
+  String get noHeads =>
+      'No billing heads yet. Add maintenance, sinking fund and the rest.';
+
+  @override
+  String headRateFixed(String amount) {
+    return '$amount a month';
+  }
+
+  @override
+  String headRatePerSqft(String amount) {
+    return '$amount per sq ft a month';
+  }
+
+  @override
+  String headRatePercent(String percent) {
+    return '$percent% of service charges';
+  }
+
+  @override
+  String get billsTitle => 'Bills';
+
+  @override
+  String get newBill => 'New bill';
+
+  @override
+  String get firstMonth => 'First month';
+
+  @override
+  String get periodLabel => 'Period';
+
+  @override
+  String monthsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count months',
+      one: '1 month',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dueDate => 'Due date';
+
+  @override
+  String get previewBill => 'Preview';
+
+  @override
+  String get previewTitle => 'Bill preview';
+
+  @override
+  String missingArea(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count flats have no carpet area, so per-sq-ft charges are left out for them.',
+      one:
+          '1 flat has no carpet area, so per-sq-ft charges are left out for it.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get colTotal => 'Total';
+
+  @override
+  String get createDraft => 'Save as draft';
+
+  @override
+  String get issueBills => 'Issue';
+
+  @override
+  String issueConfirm(int count, String amount) {
+    return 'Issue $count bills totalling $amount? Issued bills are posted to the accounts and cannot be cancelled.';
+  }
+
+  @override
+  String get runDraft => 'Draft';
+
+  @override
+  String get runIssued => 'Issued';
+
+  @override
+  String runSummary(int count, String amount) {
+    return '$count bills · $amount';
+  }
+
+  @override
+  String get noBills => 'No bills yet.';
+
+  @override
+  String get adminDues => 'Dues';
+
+  @override
+  String get oneOffCharge => 'One-off charge';
+
+  @override
+  String get chargeDescription => 'What is it for?';
+
+  @override
+  String get amountRupees => 'Amount (₹)';
+
+  @override
+  String get colBalance => 'Balance';
+
+  @override
+  String advanceAmount(String amount) {
+    return '$amount advance';
+  }
+
+  @override
+  String get youOwe => 'You owe';
+
+  @override
+  String get nothingDue => 'Nothing due';
+
+  @override
+  String paidAhead(String amount) {
+    return 'Paid in advance: $amount';
+  }
+
+  @override
+  String invoiceDue(String date) {
+    return 'Due $date';
+  }
+
+  @override
+  String get payComingSoon =>
+      'Online payment is coming soon. Pay the society office for now.';
 }

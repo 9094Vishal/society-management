@@ -4,6 +4,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../auth/auth_controller.dart';
 import '../import/unit_import.dart';
 import '../models/flat.dart';
+import 'billing_repository.dart';
 import '../models/gates.dart';
 import '../models/passes.dart';
 import '../models/roles.dart';
@@ -214,6 +215,14 @@ class DemoSocietyRepository implements SocietyRepository {
       list.removeWhere((r) => r.id == inviteId);
     }
   }
+
+  /// Flats as the demo billing sees them (area; tenanted if a tenant was invited).
+  List<DemoBillingUnit> billingUnits() => [
+        for (final list in _units.values)
+          for (final u in list)
+            DemoBillingUnit(
+                id: u.id, label: u.block == null ? u.number : '${u.block}-${u.number}', areaSqft: u.area, tenanted: u.tenantPhone != null),
+      ];
 
   /// Demo staff, keyed by society.
   final Map<String, List<Staff>> demoStaff = {};

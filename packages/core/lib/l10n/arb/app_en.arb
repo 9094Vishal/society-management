@@ -682,5 +682,123 @@
   "gateKindMain": "Main",
   "gateKindPedestrian": "Pedestrian",
   "gateKindService": "Service",
-  "gateKindVehicle": "Vehicle"
+  "gateKindVehicle": "Vehicle",
+  "billingHeads": "Billing heads",
+  "addHead": "Add billing head",
+  "headMethod": "How it is charged",
+  "methodFixed": "Fixed per flat",
+  "methodPerSqft": "Per sq ft of carpet area",
+  "methodNonOccupancy": "Non-occupancy (% of service charges, flats with tenants)",
+  "rateRupees": "Amount per month (₹)",
+  "ratePerSqft": "Rate per sq ft per month (₹)",
+  "ratePercent": "Percent of service charges",
+  "creditTo": "Credited to",
+  "noHeads": "No billing heads yet. Add maintenance, sinking fund and the rest.",
+  "headRateFixed": "{amount} a month",
+  "@headRateFixed": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "headRatePerSqft": "{amount} per sq ft a month",
+  "@headRatePerSqft": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "headRatePercent": "{percent}% of service charges",
+  "@headRatePercent": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "billsTitle": "Bills",
+  "newBill": "New bill",
+  "firstMonth": "First month",
+  "periodLabel": "Period",
+  "monthsCount": "{count, plural, =1{1 month} other{{count} months}}",
+  "@monthsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dueDate": "Due date",
+  "previewBill": "Preview",
+  "previewTitle": "Bill preview",
+  "missingArea": "{count, plural, =1{1 flat has no carpet area, so per-sq-ft charges are left out for it.} other{{count} flats have no carpet area, so per-sq-ft charges are left out for them.}}",
+  "@missingArea": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "colTotal": "Total",
+  "createDraft": "Save as draft",
+  "issueBills": "Issue",
+  "issueConfirm": "Issue {count} bills totalling {amount}? Issued bills are posted to the accounts and cannot be cancelled.",
+  "@issueConfirm": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "runDraft": "Draft",
+  "runIssued": "Issued",
+  "runSummary": "{count} bills · {amount}",
+  "@runSummary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "noBills": "No bills yet.",
+  "adminDues": "Dues",
+  "oneOffCharge": "One-off charge",
+  "chargeDescription": "What is it for?",
+  "amountRupees": "Amount (₹)",
+  "colBalance": "Balance",
+  "advanceAmount": "{amount} advance",
+  "@advanceAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "youOwe": "You owe",
+  "nothingDue": "Nothing due",
+  "paidAhead": "Paid in advance: {amount}",
+  "@paidAhead": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "invoiceDue": "Due {date}",
+  "@invoiceDue": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "payComingSoon": "Online payment is coming soon. Pay the society office for now."
 }

@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import '../session/membership_picker.dart';
 import '../gate/alerts.dart';
+import 'dues.dart';
 import 'preapprove_screen.dart';
 import 'visitors.dart';
 
@@ -27,7 +28,7 @@ class _ResidentShellState extends ConsumerState<ResidentShell> {
     final pages = [
       _HomeTab(t: t, unitId: unitId, societyId: ref.watch(activeMembershipProvider)?.societyId),
       unitId == null ? _Placeholder(title: t.navVisitors, note: 'FR-GATE-01') : VisitorsTab(unitId: unitId),
-      _Placeholder(title: t.duesTitle, note: 'FR-BILL-04, FR-BILL-06'),
+      unitId == null ? _Placeholder(title: t.duesTitle, note: 'FR-BILL-04') : DuesTab(unitId: unitId),
       _Placeholder(title: t.navHelpdesk, note: 'FR-HELP-01 to 03'),
     ];
     final scaffold = Scaffold(
@@ -78,29 +79,13 @@ class _HomeTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
     return ListView(
       padding: const EdgeInsets.all(AanganSpace.lg),
       children: [
         if (societyId != null) AlertsPanel(societyId: societyId!, responder: false),
         const SizedBox(height: AanganSpace.sm),
         if (unitId != null) PendingVisits(unitId: unitId!),
-        Card(
-          child: Padding(
-            padding: const EdgeInsets.all(AanganSpace.lg),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(t.duesTitle, style: text.titleMedium),
-                const SizedBox(height: AanganSpace.sm),
-                // Sample amount until billing is connected.
-                Text(formatInr(345000), style: text.headlineMedium),
-                const SizedBox(height: AanganSpace.md),
-                FilledButton(onPressed: () {}, child: Text(t.payNow)),
-              ],
-            ),
-          ),
-        ),
+        if (unitId != null) BalanceCard(unitId: unitId!),
         const SizedBox(height: AanganSpace.md),
         Row(children: [
           Expanded(
