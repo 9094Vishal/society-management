@@ -368,4 +368,745 @@ class AppLocalizationsHi extends AppLocalizations {
   String importFailed(String reason) {
     return 'इम्पोर्ट नहीं हुआ: $reason';
   }
+
+  @override
+  String get myFlat => 'मेरा फ़्लैट';
+
+  @override
+  String get sectionPeople => 'लोग';
+
+  @override
+  String get sectionVehicles => 'वाहन';
+
+  @override
+  String get sectionPets => 'पालतू जानवर';
+
+  @override
+  String get sectionPrivacy => 'डायरेक्टरी में गोपनीयता';
+
+  @override
+  String get addPerson => 'व्यक्ति जोड़ें';
+
+  @override
+  String get addVehicle => 'वाहन जोड़ें';
+
+  @override
+  String get addPet => 'पालतू जोड़ें';
+
+  @override
+  String get roleOwner => 'मालिक';
+
+  @override
+  String get roleTenant => 'किरायेदार';
+
+  @override
+  String get roleFamily => 'परिवार';
+
+  @override
+  String get you => 'आप';
+
+  @override
+  String get statusInvited => 'आमंत्रित। लॉग इन करते ही जुड़ जाएँगे।';
+
+  @override
+  String get statusAwaiting => 'कमेटी की मंज़ूरी का इंतज़ार';
+
+  @override
+  String get nameLabel => 'नाम';
+
+  @override
+  String get nameOptional => 'नाम (वैकल्पिक)';
+
+  @override
+  String get addingAs => 'किस रूप में जोड़ रहे हैं';
+
+  @override
+  String get save => 'सेव करें';
+
+  @override
+  String get remove => 'हटाएँ';
+
+  @override
+  String removePersonConfirm(String name) {
+    return '$name को इस फ़्लैट से हटाएँ?';
+  }
+
+  @override
+  String get personAdded =>
+      'आमंत्रण भेजा गया। इस नंबर से लॉग इन करते ही वे जुड़ जाएँगे।';
+
+  @override
+  String get personAwaiting => 'मंज़ूरी के लिए कमेटी को भेजा गया।';
+
+  @override
+  String get vehicleNumber => 'रजिस्ट्रेशन नंबर';
+
+  @override
+  String get vehicleInvalid => 'MH 12 AB 1234 जैसा रजिस्ट्रेशन नंबर डालें';
+
+  @override
+  String get vehicleKindCar => 'कार';
+
+  @override
+  String get vehicleKindTwoWheeler => 'दोपहिया';
+
+  @override
+  String get vehicleKindOther => 'अन्य';
+
+  @override
+  String get makeModel => 'कंपनी और मॉडल (वैकल्पिक)';
+
+  @override
+  String get colour => 'रंग (वैकल्पिक)';
+
+  @override
+  String get parkingSlot => 'पार्किंग स्लॉट (वैकल्पिक)';
+
+  @override
+  String get petName => 'पालतू का नाम';
+
+  @override
+  String get species => 'प्रकार';
+
+  @override
+  String get speciesDog => 'कुत्ता';
+
+  @override
+  String get speciesCat => 'बिल्ली';
+
+  @override
+  String get speciesOther => 'अन्य';
+
+  @override
+  String get breed => 'नस्ल (वैकल्पिक)';
+
+  @override
+  String get noVehicles => 'कोई वाहन नहीं जोड़ा गया।';
+
+  @override
+  String get noPets => 'कोई पालतू नहीं जोड़ा गया।';
+
+  @override
+  String get directoryListMe => 'सोसाइटी डायरेक्टरी में मुझे दिखाएँ';
+
+  @override
+  String get directoryListMeHelp =>
+      'पड़ोसी आपका नाम और फ़्लैट नंबर देख सकेंगे।';
+
+  @override
+  String get directoryShowPhone => 'मेरा मोबाइल नंबर भी दिखाएँ';
+
+  @override
+  String get societyDirectory => 'सोसाइटी डायरेक्टरी';
+
+  @override
+  String get directoryEmpty =>
+      'अभी तक किसी ने डायरेक्टरी में दिखना नहीं चुना है।';
+
+  @override
+  String get invalidPhone => 'सही 10 अंकों का मोबाइल नंबर डालें';
+
+  @override
+  String actionFailed(String reason) {
+    return 'यह नहीं हो सका: $reason';
+  }
+
+  @override
+  String sendInvites(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count आमंत्रण भेजें',
+      one: '1 आमंत्रण भेजें',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String invitesSent(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count आमंत्रण भेजे गए।',
+      one: '1 आमंत्रण भेजा गया।',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String invitesFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count नहीं भेजे जा सके। बाद में फिर कोशिश करें।',
+      one: '1 नहीं भेजा जा सका। बाद में फिर कोशिश करें।',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get colStatus => 'स्थिति';
+
+  @override
+  String statusJoined(int count) {
+    return '$count जुड़े';
+  }
+
+  @override
+  String get statusNotSent => 'नहीं भेजा';
+
+  @override
+  String get statusSent => 'आमंत्रित';
+
+  @override
+  String get requireApproval =>
+      'निवासियों द्वारा जोड़े गए लोगों को कमेटी मंज़ूर करे';
+
+  @override
+  String get requireApprovalHelp =>
+      'चालू होने पर, निवासियों द्वारा जोड़े गए किरायेदार और परिवार आपकी मंज़ूरी के बाद ही जुड़ पाएँगे।';
+
+  @override
+  String approvalsTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count लोग मंज़ूरी के इंतज़ार में',
+      one: '1 व्यक्ति मंज़ूरी के इंतज़ार में',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String approvalAddedBy(String name) {
+    return '$name ने जोड़ा';
+  }
+
+  @override
+  String get decline => 'अस्वीकार करें';
+
+  @override
+  String get atTheGate => 'गेट पर';
+
+  @override
+  String get noVisitorsToday => 'आज अभी तक कोई मेहमान नहीं।';
+
+  @override
+  String get visitorName => 'मेहमान का नाम';
+
+  @override
+  String get visitorPhoneOptional => 'मेहमान का मोबाइल (वैकल्पिक)';
+
+  @override
+  String get purposeLabel => 'आने का कारण';
+
+  @override
+  String get kindGuest => 'मेहमान';
+
+  @override
+  String get kindDelivery => 'डिलीवरी';
+
+  @override
+  String get kindCab => 'कैब';
+
+  @override
+  String get kindService => 'सर्विस';
+
+  @override
+  String get kindDailyHelp => 'रोज़ाना स्टाफ़';
+
+  @override
+  String get whichFlat => 'कौन सा फ़्लैट?';
+
+  @override
+  String get searchFlat => 'फ़्लैट खोजें';
+
+  @override
+  String get takePhoto => 'फ़ोटो लें';
+
+  @override
+  String get retakePhoto => 'फिर से लें';
+
+  @override
+  String get vehicleOptional => 'वाहन नंबर (वैकल्पिक)';
+
+  @override
+  String get sendForApproval => 'मंज़ूरी के लिए भेजें';
+
+  @override
+  String requestSent(String flat) {
+    return '$flat को भेजा गया। जवाब का इंतज़ार है।';
+  }
+
+  @override
+  String get statusWaiting => 'फ़्लैट के जवाब का इंतज़ार';
+
+  @override
+  String get statusApproved => 'मंज़ूर';
+
+  @override
+  String get statusDenied => 'मना';
+
+  @override
+  String get statusLeftAtGate => 'गेट पर छोड़ें';
+
+  @override
+  String get statusInside => 'अंदर';
+
+  @override
+  String get statusExited => 'चले गए';
+
+  @override
+  String get statusExpired => 'रद्द';
+
+  @override
+  String get actionApprovedByCall => 'फ़ोन पर मंज़ूर';
+
+  @override
+  String get actionDeniedByCall => 'फ़ोन पर मना';
+
+  @override
+  String get actionCancel => 'मेहमान चले गए';
+
+  @override
+  String get actionLetIn => 'अंदर जाने दें';
+
+  @override
+  String get actionExit => 'बाहर गए';
+
+  @override
+  String get comingSoon => 'अगले अपडेट में आएगा';
+
+  @override
+  String get chooseFlatFirst => 'फ़्लैट चुनें';
+
+  @override
+  String visitorAtGate(String name) {
+    return '$name गेट पर हैं';
+  }
+
+  @override
+  String get leaveAtGate => 'गेट पर छोड़ें';
+
+  @override
+  String get decidedOnCall => 'गार्ड से फ़ोन पर तय हुआ';
+
+  @override
+  String get noVisits => 'अभी तक कोई मेहमान नहीं।';
+
+  @override
+  String get moreActions => 'और';
+
+  @override
+  String get actionParcelCollected => 'सौंप दिया';
+
+  @override
+  String get enterCodeTitle => 'कोड डालें';
+
+  @override
+  String get codeHint => 'मेहमान या स्टाफ़ का 6 अंकों का कोड';
+
+  @override
+  String get codeInvalid => 'यह कोड अभी मान्य नहीं है।';
+
+  @override
+  String get codeUsedUp => 'यह कोड पहले ही इस्तेमाल हो चुका है।';
+
+  @override
+  String passFor(String flat) {
+    return '$flat के मेहमान';
+  }
+
+  @override
+  String validUntil(String time) {
+    return '$time तक मान्य';
+  }
+
+  @override
+  String guestLetIn(String name, String flat) {
+    return '$name को $flat के लिए अंदर जाने दिया।';
+  }
+
+  @override
+  String get checkIn => 'अंदर दर्ज करें';
+
+  @override
+  String get checkOut => 'बाहर दर्ज करें';
+
+  @override
+  String staffCheckedIn(String name) {
+    return '$name अंदर आए।';
+  }
+
+  @override
+  String staffCheckedOut(String name) {
+    return '$name बाहर गए।';
+  }
+
+  @override
+  String worksFor(String flats) {
+    return '$flats में काम करते हैं';
+  }
+
+  @override
+  String policeVerification(String status) {
+    return 'पुलिस सत्यापन: $status';
+  }
+
+  @override
+  String get verificationNotSubmitted => 'जमा नहीं';
+
+  @override
+  String get verificationSubmitted => 'जमा किया';
+
+  @override
+  String get verificationVerified => 'सत्यापित';
+
+  @override
+  String get verificationRejected => 'अस्वीकृत';
+
+  @override
+  String offlineBanner(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count एंट्री नेटवर्क आने पर सिंक होंगी।',
+      one: '1 एंट्री नेटवर्क आने पर सिंक होगी।',
+      zero: 'कुछ भी सिंक के लिए बाकी नहीं।',
+    );
+    return 'नेटवर्क नहीं है। कोड फिर भी काम करेंगे; $_temp0';
+  }
+
+  @override
+  String syncingBanner(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count एंट्री सिंक होने बाकी।',
+      one: '1 एंट्री सिंक होने बाकी।',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String refusedBanner(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count एंट्री अस्वीकार हुईं:',
+      one: '1 एंट्री अस्वीकार हुई:',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dismiss => 'बंद करें';
+
+  @override
+  String get clear => 'मिटाएँ';
+
+  @override
+  String get guestName => 'मेहमान का नाम';
+
+  @override
+  String get guestPhoneOptional => 'मेहमान का मोबाइल (वैकल्पिक)';
+
+  @override
+  String get passOnce => 'आज एक बार';
+
+  @override
+  String get passDays => 'कई दिन';
+
+  @override
+  String passDaysCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count दिन',
+      one: '1 दिन',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get createPass => 'कोड बनाएँ';
+
+  @override
+  String passCreatedTitle(String name) {
+    return '$name के लिए कोड';
+  }
+
+  @override
+  String get passShareHelp =>
+      'यह कोड अपने मेहमान को भेजें। गेट पर गार्ड यह कोड पूछेंगे।';
+
+  @override
+  String get copyMessage => 'संदेश कॉपी करें';
+
+  @override
+  String get copied => 'कॉपी हो गया';
+
+  @override
+  String passShareMessage(String society, String code, String time) {
+    return '$society: आपका एंट्री कोड $code है। $time तक मान्य। गार्ड को दिखाएँ।';
+  }
+
+  @override
+  String get activePasses => 'पहले से मंज़ूर मेहमान';
+
+  @override
+  String get passOneVisit => 'एक बार';
+
+  @override
+  String get passAnyVisits => 'कितनी भी बार';
+
+  @override
+  String get cancelPass => 'कोड रद्द करें';
+
+  @override
+  String get deliveriesTitle => 'डिलीवरी';
+
+  @override
+  String get ruleAsk => 'हर बार मुझसे पूछें';
+
+  @override
+  String get ruleLeaveAtGate => 'गेट पर छोड़ दें';
+
+  @override
+  String get ruleAllowIn => 'अंदर आने दें';
+
+  @override
+  String get dailyHelpTitle => 'रोज़ाना स्टाफ़';
+
+  @override
+  String get addDailyHelp => 'स्टाफ़ जोड़ें';
+
+  @override
+  String get noDailyHelp => 'कोई स्टाफ़ नहीं जोड़ा गया।';
+
+  @override
+  String get serviceMaid => 'बाई';
+
+  @override
+  String get serviceCook => 'रसोइया';
+
+  @override
+  String get serviceDriver => 'ड्राइवर';
+
+  @override
+  String get serviceNanny => 'आया';
+
+  @override
+  String get serviceCarCleaner => 'गाड़ी साफ़ करने वाले';
+
+  @override
+  String get serviceOther => 'अन्य';
+
+  @override
+  String staffCode(String code) {
+    return 'एंट्री कोड $code';
+  }
+
+  @override
+  String staffAddedHelp(String name, String code) {
+    return '$name का एंट्री कोड $code है। वे रोज़ गार्ड को यह कोड बताएँगे।';
+  }
+
+  @override
+  String get attendanceTitle => 'हाज़िरी';
+
+  @override
+  String get noAttendance => 'अभी तक कोई एंट्री नहीं।';
+
+  @override
+  String inAt(String time) {
+    return 'अंदर $time';
+  }
+
+  @override
+  String outAt(String time) {
+    return 'बाहर $time';
+  }
+
+  @override
+  String parcelCollectedAt(String time) {
+    return '$time को लिया';
+  }
+
+  @override
+  String get adminDailyHelp => 'रोज़ाना स्टाफ़';
+
+  @override
+  String get colName => 'नाम';
+
+  @override
+  String get colService => 'काम';
+
+  @override
+  String get colPhone => 'मोबाइल';
+
+  @override
+  String get colVerification => 'पुलिस सत्यापन';
+
+  @override
+  String get noStaff => 'अभी कोई स्टाफ़ दर्ज नहीं है।';
+
+  @override
+  String get guardVehicle => 'वाहन';
+
+  @override
+  String get raiseAlarm => 'अलार्म बजाएँ';
+
+  @override
+  String get alertKindSos => 'SOS';
+
+  @override
+  String get alertKindMedical => 'मेडिकल';
+
+  @override
+  String get alertKindFire => 'आग';
+
+  @override
+  String get alertKindSecurity => 'सुरक्षा';
+
+  @override
+  String get alarmNote => 'क्या हो रहा है? (वैकल्पिक)';
+
+  @override
+  String get sendAlarm => 'अलार्म भेजें';
+
+  @override
+  String alertFrom(String kind, String flat) {
+    return '$flat से $kind';
+  }
+
+  @override
+  String alertSocietyWide(String kind) {
+    return 'पूरी सोसाइटी के लिए $kind अलार्म';
+  }
+
+  @override
+  String get acknowledge => 'मैं आ रहा हूँ';
+
+  @override
+  String get resolve => 'हल हो गया';
+
+  @override
+  String get alertAcknowledged => 'गार्ड आ रहे हैं।';
+
+  @override
+  String get alertSent => 'गार्ड और कमेटी को सूचना दे दी गई है।';
+
+  @override
+  String get cancelAlert => 'रद्द करें (गलती से)';
+
+  @override
+  String get chooseGate => 'गेट चुनें';
+
+  @override
+  String gateRefusedClosed(String gate) {
+    return '$gate बंद है।';
+  }
+
+  @override
+  String gateRefusedKind(String gate, String kind) {
+    return '$gate पर $kind नहीं आते। उन्हें दूसरे गेट पर भेजें।';
+  }
+
+  @override
+  String gateRefusedVehicles(String gate) {
+    return '$gate पर वाहन नहीं आते।';
+  }
+
+  @override
+  String vehicleResident(String flat) {
+    return 'निवासी वाहन · $flat';
+  }
+
+  @override
+  String get vehicleUnknown => 'यह दर्ज निवासी वाहन नहीं है';
+
+  @override
+  String get vehicleIn => 'अंदर';
+
+  @override
+  String get vehicleOut => 'बाहर';
+
+  @override
+  String vehicleLoggedIn(String number) {
+    return '$number अंदर दर्ज हुआ।';
+  }
+
+  @override
+  String vehicleLoggedOut(String number) {
+    return '$number बाहर दर्ज हुआ।';
+  }
+
+  @override
+  String get logAsVisitor => 'मेहमान के रूप में दर्ज करें';
+
+  @override
+  String get sosTitle => 'अलर्ट भेजें';
+
+  @override
+  String get sosHelp =>
+      'गार्ड और कमेटी को तुरंत सूचना मिलेगी। आपके आपातकालीन संपर्कों को SMS जाएगा।';
+
+  @override
+  String get emergencyContacts => 'आपातकालीन संपर्क';
+
+  @override
+  String get addContact => 'संपर्क जोड़ें';
+
+  @override
+  String get noContacts =>
+      'कोई आपातकालीन संपर्क नहीं। SOS भेजने पर उन्हें SMS जाता है।';
+
+  @override
+  String get adminGates => 'गेट';
+
+  @override
+  String get addGate => 'गेट जोड़ें';
+
+  @override
+  String get gateName => 'गेट का नाम';
+
+  @override
+  String get gateTakes => 'किसे आने देता है';
+
+  @override
+  String get gateVehicles => 'वाहन आ सकते हैं';
+
+  @override
+  String get gateOpen => 'खुला';
+
+  @override
+  String get retentionTitle => 'गोपनीयता और रिकॉर्ड रखने की अवधि';
+
+  @override
+  String get retentionVisits => 'मेहमानों के रिकॉर्ड कितने दिन रखें';
+
+  @override
+  String get retentionPhotos => 'मेहमानों की फ़ोटो कितने दिन रखें';
+
+  @override
+  String daysCount(int count) {
+    return '$count दिन';
+  }
+
+  @override
+  String get retentionHelp =>
+      'पुराने रिकॉर्ड और फ़ोटो हर रात अपने आप मिट जाते हैं।';
+
+  @override
+  String get gateKindMain => 'मुख्य';
+
+  @override
+  String get gateKindPedestrian => 'पैदल';
+
+  @override
+  String get gateKindService => 'सर्विस';
+
+  @override
+  String get gateKindVehicle => 'वाहन';
 }

@@ -3,7 +3,7 @@
 Start here when you pick up this project on a new machine (or in a new Claude
 Code session). Ask Claude: "Read HANDOFF.md and continue from where we left off."
 
-Last updated: 25 Nov 2026
+Last updated: 3 Dec 2026
 
 ## What this project is
 
@@ -41,8 +41,47 @@ decisions; Claude proposed the MVP split on request.
 - Sprint 0 skeleton: done.
 - **Sprint 1 built early (25 Nov 2026):** society setup (blocks, units),
   Excel import, member invites, membership switching.
-- **Next: Sprint 2** — member invites by SMS link, unit profiles, directory
-  with privacy settings. See the sprint table in docs/mvp-scope.md.
+- **Sprint 2 built early (26 Nov 2026):** invites by SMS (Edge Function
+  `send-invites`, not yet deployed or run), committee approval of people
+  residents add, "My flat" (people, vehicles, pets), opt-in directory with a
+  separate phone choice. Also fixed: rows could pair a flat from one society
+  with another society's id (composite foreign keys now prevent it).
+- **Sprint 3 built early (26 Nov 2026):** guard logs walk-in visitors (flat
+  search, purpose, optional photo/phone/vehicle); resident approves, denies or
+  says "leave at gate" in real time (pop-up while the app is open); guard
+  lets in / marks exit, or records an answer given by phone. Guards can no
+  longer edit visits directly; every change goes through `guard_visit_action`.
+  Edge Function `notify-visit` (push + SMS fallback) written, not yet run.
+- **Sprint 4 built early (26 Nov 2026):** pre-approval codes (one visit or
+  up to 90 days), delivery rules per flat (ask / leave at gate / let in) and
+  parcel hand-over, daily help with one permanent code per person across
+  flats, attendance for employers, police verification set by the committee
+  (admin "Daily help" page), and a guard mode that works offline: codes are
+  checked on the device, actions queue and sync once (server `gate_ops`).
+  Fixed two permission holes caused by NULL checks (see architecture rules).
+- **Sprint 5 built early (3 Dec 2026):** gate rules (which visitors each
+  gate takes, vehicles allowed, open/closed; each guard device picks its
+  gate), vehicle in/out logs that recognise residents' cars offline, SOS from
+  residents (SOS / medical / fire / security) and society-wide alarms from
+  guards with live acknowledge/resolve, up to 3 emergency contacts per
+  person, retention per society (records 30–365 days, photos 7–90), and the
+  `jobs` Edge Function: SMS fallback after 30 s (NFR-06) and nightly deletion
+  of expired records and photo files. Admin console has a Gates page.
+  Bug caught by tests: the purge returned null photo paths (RETURNING gives
+  the new value), so photo files would never have been deleted.
+- **Watch:** one mobile test run failed once (13 of 14) and could not be
+  reproduced in 16 reruns. If it recurs, capture the output with
+  `flutter test --reporter expanded`.
+- **Push still to connect on the phone:** create a Firebase project, add
+  `google-services.json` / `GoogleService-Info.plist`, add `firebase_messaging`,
+  and replace `NoopPushService` (packages/core/lib/src/push/push_service.dart).
+  Android builds need `flutter doctor --android-licenses` accepted first.
+  Project: create two, `aangan-dev` (now, for testing) and a production one
+  once the brand is decided. Register Android app `com.aangan.aangan_mobile`
+  and iOS app `com.aangan.aanganMobile` (these ids are permanent once the app
+  is published, so rename them first if the brand changes).
+- **Next: Sprint 6** — billing heads, invoice runs, ledger posting. See the
+  sprint table in docs/mvp-scope.md.
 
 Long-lead items to start in parallel (see docs/mvp-scope.md): TRAI DLT SMS
 sender ID, Razorpay/Cashfree sandbox, Play/Apple developer accounts (D-U-N-S),

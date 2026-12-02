@@ -677,6 +677,1224 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Import failed: {reason}'**
   String importFailed(String reason);
+
+  /// No description provided for @myFlat.
+  ///
+  /// In en, this message translates to:
+  /// **'My flat'**
+  String get myFlat;
+
+  /// No description provided for @sectionPeople.
+  ///
+  /// In en, this message translates to:
+  /// **'People'**
+  String get sectionPeople;
+
+  /// No description provided for @sectionVehicles.
+  ///
+  /// In en, this message translates to:
+  /// **'Vehicles'**
+  String get sectionVehicles;
+
+  /// No description provided for @sectionPets.
+  ///
+  /// In en, this message translates to:
+  /// **'Pets'**
+  String get sectionPets;
+
+  /// No description provided for @sectionPrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Directory privacy'**
+  String get sectionPrivacy;
+
+  /// No description provided for @addPerson.
+  ///
+  /// In en, this message translates to:
+  /// **'Add person'**
+  String get addPerson;
+
+  /// No description provided for @addVehicle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add vehicle'**
+  String get addVehicle;
+
+  /// No description provided for @addPet.
+  ///
+  /// In en, this message translates to:
+  /// **'Add pet'**
+  String get addPet;
+
+  /// No description provided for @roleOwner.
+  ///
+  /// In en, this message translates to:
+  /// **'Owner'**
+  String get roleOwner;
+
+  /// No description provided for @roleTenant.
+  ///
+  /// In en, this message translates to:
+  /// **'Tenant'**
+  String get roleTenant;
+
+  /// No description provided for @roleFamily.
+  ///
+  /// In en, this message translates to:
+  /// **'Family'**
+  String get roleFamily;
+
+  /// No description provided for @you.
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get you;
+
+  /// No description provided for @statusInvited.
+  ///
+  /// In en, this message translates to:
+  /// **'Invited. Joins when they log in.'**
+  String get statusInvited;
+
+  /// No description provided for @statusAwaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for committee approval'**
+  String get statusAwaiting;
+
+  /// No description provided for @nameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get nameLabel;
+
+  /// No description provided for @nameOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Name (optional)'**
+  String get nameOptional;
+
+  /// No description provided for @addingAs.
+  ///
+  /// In en, this message translates to:
+  /// **'Adding as'**
+  String get addingAs;
+
+  /// No description provided for @save.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get save;
+
+  /// No description provided for @remove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get remove;
+
+  /// No description provided for @removePersonConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name} from this flat?'**
+  String removePersonConfirm(String name);
+
+  /// No description provided for @personAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Invited. They join when they log in with this number.'**
+  String get personAdded;
+
+  /// No description provided for @personAwaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent to the committee for approval.'**
+  String get personAwaiting;
+
+  /// No description provided for @vehicleNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Registration number'**
+  String get vehicleNumber;
+
+  /// No description provided for @vehicleInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a registration number like MH 12 AB 1234'**
+  String get vehicleInvalid;
+
+  /// No description provided for @vehicleKindCar.
+  ///
+  /// In en, this message translates to:
+  /// **'Car'**
+  String get vehicleKindCar;
+
+  /// No description provided for @vehicleKindTwoWheeler.
+  ///
+  /// In en, this message translates to:
+  /// **'Two-wheeler'**
+  String get vehicleKindTwoWheeler;
+
+  /// No description provided for @vehicleKindOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get vehicleKindOther;
+
+  /// No description provided for @makeModel.
+  ///
+  /// In en, this message translates to:
+  /// **'Make and model (optional)'**
+  String get makeModel;
+
+  /// No description provided for @colour.
+  ///
+  /// In en, this message translates to:
+  /// **'Colour (optional)'**
+  String get colour;
+
+  /// No description provided for @parkingSlot.
+  ///
+  /// In en, this message translates to:
+  /// **'Parking slot (optional)'**
+  String get parkingSlot;
+
+  /// No description provided for @petName.
+  ///
+  /// In en, this message translates to:
+  /// **'Pet\'s name'**
+  String get petName;
+
+  /// No description provided for @species.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get species;
+
+  /// No description provided for @speciesDog.
+  ///
+  /// In en, this message translates to:
+  /// **'Dog'**
+  String get speciesDog;
+
+  /// No description provided for @speciesCat.
+  ///
+  /// In en, this message translates to:
+  /// **'Cat'**
+  String get speciesCat;
+
+  /// No description provided for @speciesOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get speciesOther;
+
+  /// No description provided for @breed.
+  ///
+  /// In en, this message translates to:
+  /// **'Breed (optional)'**
+  String get breed;
+
+  /// No description provided for @noVehicles.
+  ///
+  /// In en, this message translates to:
+  /// **'No vehicles added.'**
+  String get noVehicles;
+
+  /// No description provided for @noPets.
+  ///
+  /// In en, this message translates to:
+  /// **'No pets added.'**
+  String get noPets;
+
+  /// No description provided for @directoryListMe.
+  ///
+  /// In en, this message translates to:
+  /// **'Show me in the society directory'**
+  String get directoryListMe;
+
+  /// No description provided for @directoryListMeHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Neighbours see your name and flat number.'**
+  String get directoryListMeHelp;
+
+  /// No description provided for @directoryShowPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Also show my mobile number'**
+  String get directoryShowPhone;
+
+  /// No description provided for @societyDirectory.
+  ///
+  /// In en, this message translates to:
+  /// **'Society directory'**
+  String get societyDirectory;
+
+  /// No description provided for @directoryEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No one has chosen to be listed yet.'**
+  String get directoryEmpty;
+
+  /// No description provided for @invalidPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid 10-digit mobile number'**
+  String get invalidPhone;
+
+  /// No description provided for @actionFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t do that: {reason}'**
+  String actionFailed(String reason);
+
+  /// No description provided for @sendInvites.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Send 1 invite} other{Send {count} invites}}'**
+  String sendInvites(int count);
+
+  /// No description provided for @invitesSent.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 invite sent.} other{{count} invites sent.}}'**
+  String invitesSent(int count);
+
+  /// No description provided for @invitesFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 could not be sent. Try again later.} other{{count} could not be sent. Try again later.}}'**
+  String invitesFailed(int count);
+
+  /// No description provided for @colStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get colStatus;
+
+  /// No description provided for @statusJoined.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} joined'**
+  String statusJoined(int count);
+
+  /// No description provided for @statusNotSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Not sent'**
+  String get statusNotSent;
+
+  /// No description provided for @statusSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Invited'**
+  String get statusSent;
+
+  /// No description provided for @requireApproval.
+  ///
+  /// In en, this message translates to:
+  /// **'Committee approves people residents add'**
+  String get requireApproval;
+
+  /// No description provided for @requireApprovalHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'When on, tenants and family added by residents can join only after you approve them.'**
+  String get requireApprovalHelp;
+
+  /// No description provided for @approvalsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 person waiting for approval} other{{count} people waiting for approval}}'**
+  String approvalsTitle(int count);
+
+  /// No description provided for @approvalAddedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Added by {name}'**
+  String approvalAddedBy(String name);
+
+  /// No description provided for @decline.
+  ///
+  /// In en, this message translates to:
+  /// **'Decline'**
+  String get decline;
+
+  /// No description provided for @atTheGate.
+  ///
+  /// In en, this message translates to:
+  /// **'At the gate'**
+  String get atTheGate;
+
+  /// No description provided for @noVisitorsToday.
+  ///
+  /// In en, this message translates to:
+  /// **'No visitors yet today.'**
+  String get noVisitorsToday;
+
+  /// No description provided for @visitorName.
+  ///
+  /// In en, this message translates to:
+  /// **'Visitor\'s name'**
+  String get visitorName;
+
+  /// No description provided for @visitorPhoneOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Visitor\'s mobile (optional)'**
+  String get visitorPhoneOptional;
+
+  /// No description provided for @purposeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Purpose'**
+  String get purposeLabel;
+
+  /// No description provided for @kindGuest.
+  ///
+  /// In en, this message translates to:
+  /// **'Guest'**
+  String get kindGuest;
+
+  /// No description provided for @kindDelivery.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery'**
+  String get kindDelivery;
+
+  /// No description provided for @kindCab.
+  ///
+  /// In en, this message translates to:
+  /// **'Cab'**
+  String get kindCab;
+
+  /// No description provided for @kindService.
+  ///
+  /// In en, this message translates to:
+  /// **'Service'**
+  String get kindService;
+
+  /// No description provided for @kindDailyHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily help'**
+  String get kindDailyHelp;
+
+  /// No description provided for @whichFlat.
+  ///
+  /// In en, this message translates to:
+  /// **'Which flat?'**
+  String get whichFlat;
+
+  /// No description provided for @searchFlat.
+  ///
+  /// In en, this message translates to:
+  /// **'Search flat'**
+  String get searchFlat;
+
+  /// No description provided for @takePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Take photo'**
+  String get takePhoto;
+
+  /// No description provided for @retakePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Retake'**
+  String get retakePhoto;
+
+  /// No description provided for @vehicleOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Vehicle number (optional)'**
+  String get vehicleOptional;
+
+  /// No description provided for @sendForApproval.
+  ///
+  /// In en, this message translates to:
+  /// **'Send for approval'**
+  String get sendForApproval;
+
+  /// No description provided for @requestSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent to {flat}. Waiting for an answer.'**
+  String requestSent(String flat);
+
+  /// No description provided for @statusWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for flat'**
+  String get statusWaiting;
+
+  /// No description provided for @statusApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'Approved'**
+  String get statusApproved;
+
+  /// No description provided for @statusDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Denied'**
+  String get statusDenied;
+
+  /// No description provided for @statusLeftAtGate.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave at gate'**
+  String get statusLeftAtGate;
+
+  /// No description provided for @statusInside.
+  ///
+  /// In en, this message translates to:
+  /// **'Inside'**
+  String get statusInside;
+
+  /// No description provided for @statusExited.
+  ///
+  /// In en, this message translates to:
+  /// **'Left'**
+  String get statusExited;
+
+  /// No description provided for @statusExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get statusExpired;
+
+  /// No description provided for @actionApprovedByCall.
+  ///
+  /// In en, this message translates to:
+  /// **'Approved on call'**
+  String get actionApprovedByCall;
+
+  /// No description provided for @actionDeniedByCall.
+  ///
+  /// In en, this message translates to:
+  /// **'Denied on call'**
+  String get actionDeniedByCall;
+
+  /// No description provided for @actionCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Visitor left'**
+  String get actionCancel;
+
+  /// No description provided for @actionLetIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Let in'**
+  String get actionLetIn;
+
+  /// No description provided for @actionExit.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark exit'**
+  String get actionExit;
+
+  /// No description provided for @comingSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Coming in the next update'**
+  String get comingSoon;
+
+  /// No description provided for @chooseFlatFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a flat'**
+  String get chooseFlatFirst;
+
+  /// No description provided for @visitorAtGate.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is at the gate'**
+  String visitorAtGate(String name);
+
+  /// No description provided for @leaveAtGate.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave at gate'**
+  String get leaveAtGate;
+
+  /// No description provided for @decidedOnCall.
+  ///
+  /// In en, this message translates to:
+  /// **'Decided on a call with the guard'**
+  String get decidedOnCall;
+
+  /// No description provided for @noVisits.
+  ///
+  /// In en, this message translates to:
+  /// **'No visitors yet.'**
+  String get noVisits;
+
+  /// No description provided for @moreActions.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get moreActions;
+
+  /// No description provided for @actionParcelCollected.
+  ///
+  /// In en, this message translates to:
+  /// **'Handed over'**
+  String get actionParcelCollected;
+
+  /// No description provided for @enterCodeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter code'**
+  String get enterCodeTitle;
+
+  /// No description provided for @codeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'6-digit code from the guest or staff'**
+  String get codeHint;
+
+  /// No description provided for @codeInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'This code is not valid now.'**
+  String get codeInvalid;
+
+  /// No description provided for @codeUsedUp.
+  ///
+  /// In en, this message translates to:
+  /// **'This code has already been used.'**
+  String get codeUsedUp;
+
+  /// No description provided for @passFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Guest for {flat}'**
+  String passFor(String flat);
+
+  /// No description provided for @validUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'Valid until {time}'**
+  String validUntil(String time);
+
+  /// No description provided for @guestLetIn.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} let in to {flat}.'**
+  String guestLetIn(String name, String flat);
+
+  /// No description provided for @checkIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Check in'**
+  String get checkIn;
+
+  /// No description provided for @checkOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Check out'**
+  String get checkOut;
+
+  /// No description provided for @staffCheckedIn.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} checked in.'**
+  String staffCheckedIn(String name);
+
+  /// No description provided for @staffCheckedOut.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} checked out.'**
+  String staffCheckedOut(String name);
+
+  /// No description provided for @worksFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Works for {flats}'**
+  String worksFor(String flats);
+
+  /// No description provided for @policeVerification.
+  ///
+  /// In en, this message translates to:
+  /// **'Police verification: {status}'**
+  String policeVerification(String status);
+
+  /// No description provided for @verificationNotSubmitted.
+  ///
+  /// In en, this message translates to:
+  /// **'Not submitted'**
+  String get verificationNotSubmitted;
+
+  /// No description provided for @verificationSubmitted.
+  ///
+  /// In en, this message translates to:
+  /// **'Submitted'**
+  String get verificationSubmitted;
+
+  /// No description provided for @verificationVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'Verified'**
+  String get verificationVerified;
+
+  /// No description provided for @verificationRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejected'**
+  String get verificationRejected;
+
+  /// No description provided for @offlineBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'No network. Codes still work; {count, plural, =0{nothing is waiting to sync.} =1{1 entry will sync when the network is back.} other{{count} entries will sync when the network is back.}}'**
+  String offlineBanner(int count);
+
+  /// No description provided for @syncingBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 entry waiting to sync.} other{{count} entries waiting to sync.}}'**
+  String syncingBanner(int count);
+
+  /// No description provided for @refusedBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 entry was refused:} other{{count} entries were refused:}}'**
+  String refusedBanner(int count);
+
+  /// No description provided for @dismiss.
+  ///
+  /// In en, this message translates to:
+  /// **'Dismiss'**
+  String get dismiss;
+
+  /// No description provided for @clear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get clear;
+
+  /// No description provided for @guestName.
+  ///
+  /// In en, this message translates to:
+  /// **'Guest\'s name'**
+  String get guestName;
+
+  /// No description provided for @guestPhoneOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Guest\'s mobile (optional)'**
+  String get guestPhoneOptional;
+
+  /// No description provided for @passOnce.
+  ///
+  /// In en, this message translates to:
+  /// **'One visit today'**
+  String get passOnce;
+
+  /// No description provided for @passDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Several days'**
+  String get passDays;
+
+  /// No description provided for @passDaysCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day} other{{count} days}}'**
+  String passDaysCount(int count);
+
+  /// No description provided for @createPass.
+  ///
+  /// In en, this message translates to:
+  /// **'Create code'**
+  String get createPass;
+
+  /// No description provided for @passCreatedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Code for {name}'**
+  String passCreatedTitle(String name);
+
+  /// No description provided for @passShareHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Share this code with your guest. The guard will ask for it at the gate.'**
+  String get passShareHelp;
+
+  /// No description provided for @copyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy message'**
+  String get copyMessage;
+
+  /// No description provided for @copied.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied'**
+  String get copied;
+
+  /// No description provided for @passShareMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'{society}: your entry code is {code}. Valid until {time}. Show it to the guard.'**
+  String passShareMessage(String society, String code, String time);
+
+  /// No description provided for @activePasses.
+  ///
+  /// In en, this message translates to:
+  /// **'Pre-approved guests'**
+  String get activePasses;
+
+  /// No description provided for @passOneVisit.
+  ///
+  /// In en, this message translates to:
+  /// **'One visit'**
+  String get passOneVisit;
+
+  /// No description provided for @passAnyVisits.
+  ///
+  /// In en, this message translates to:
+  /// **'Any number of visits'**
+  String get passAnyVisits;
+
+  /// No description provided for @cancelPass.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel code'**
+  String get cancelPass;
+
+  /// No description provided for @deliveriesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Deliveries'**
+  String get deliveriesTitle;
+
+  /// No description provided for @ruleAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask me each time'**
+  String get ruleAsk;
+
+  /// No description provided for @ruleLeaveAtGate.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave at the gate'**
+  String get ruleLeaveAtGate;
+
+  /// No description provided for @ruleAllowIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Let them in'**
+  String get ruleAllowIn;
+
+  /// No description provided for @dailyHelpTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily help'**
+  String get dailyHelpTitle;
+
+  /// No description provided for @addDailyHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Add daily help'**
+  String get addDailyHelp;
+
+  /// No description provided for @noDailyHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'No daily help added.'**
+  String get noDailyHelp;
+
+  /// No description provided for @serviceMaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Maid'**
+  String get serviceMaid;
+
+  /// No description provided for @serviceCook.
+  ///
+  /// In en, this message translates to:
+  /// **'Cook'**
+  String get serviceCook;
+
+  /// No description provided for @serviceDriver.
+  ///
+  /// In en, this message translates to:
+  /// **'Driver'**
+  String get serviceDriver;
+
+  /// No description provided for @serviceNanny.
+  ///
+  /// In en, this message translates to:
+  /// **'Nanny'**
+  String get serviceNanny;
+
+  /// No description provided for @serviceCarCleaner.
+  ///
+  /// In en, this message translates to:
+  /// **'Car cleaner'**
+  String get serviceCarCleaner;
+
+  /// No description provided for @serviceOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get serviceOther;
+
+  /// No description provided for @staffCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Entry code {code}'**
+  String staffCode(String code);
+
+  /// No description provided for @staffAddedHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}\'s entry code is {code}. They tell the guard this code every day.'**
+  String staffAddedHelp(String name, String code);
+
+  /// No description provided for @attendanceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Attendance'**
+  String get attendanceTitle;
+
+  /// No description provided for @noAttendance.
+  ///
+  /// In en, this message translates to:
+  /// **'No entries yet.'**
+  String get noAttendance;
+
+  /// No description provided for @inAt.
+  ///
+  /// In en, this message translates to:
+  /// **'In {time}'**
+  String inAt(String time);
+
+  /// No description provided for @outAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Out {time}'**
+  String outAt(String time);
+
+  /// No description provided for @parcelCollectedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Collected {time}'**
+  String parcelCollectedAt(String time);
+
+  /// No description provided for @adminDailyHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily help'**
+  String get adminDailyHelp;
+
+  /// No description provided for @colName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get colName;
+
+  /// No description provided for @colService.
+  ///
+  /// In en, this message translates to:
+  /// **'Work'**
+  String get colService;
+
+  /// No description provided for @colPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Mobile'**
+  String get colPhone;
+
+  /// No description provided for @colVerification.
+  ///
+  /// In en, this message translates to:
+  /// **'Police verification'**
+  String get colVerification;
+
+  /// No description provided for @noStaff.
+  ///
+  /// In en, this message translates to:
+  /// **'No daily help registered yet.'**
+  String get noStaff;
+
+  /// No description provided for @guardVehicle.
+  ///
+  /// In en, this message translates to:
+  /// **'Vehicle'**
+  String get guardVehicle;
+
+  /// No description provided for @raiseAlarm.
+  ///
+  /// In en, this message translates to:
+  /// **'Raise alarm'**
+  String get raiseAlarm;
+
+  /// No description provided for @alertKindSos.
+  ///
+  /// In en, this message translates to:
+  /// **'SOS'**
+  String get alertKindSos;
+
+  /// No description provided for @alertKindMedical.
+  ///
+  /// In en, this message translates to:
+  /// **'Medical'**
+  String get alertKindMedical;
+
+  /// No description provided for @alertKindFire.
+  ///
+  /// In en, this message translates to:
+  /// **'Fire'**
+  String get alertKindFire;
+
+  /// No description provided for @alertKindSecurity.
+  ///
+  /// In en, this message translates to:
+  /// **'Security'**
+  String get alertKindSecurity;
+
+  /// No description provided for @alarmNote.
+  ///
+  /// In en, this message translates to:
+  /// **'What is happening? (optional)'**
+  String get alarmNote;
+
+  /// No description provided for @sendAlarm.
+  ///
+  /// In en, this message translates to:
+  /// **'Send alarm'**
+  String get sendAlarm;
+
+  /// No description provided for @alertFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'{kind} from {flat}'**
+  String alertFrom(String kind, String flat);
+
+  /// No description provided for @alertSocietyWide.
+  ///
+  /// In en, this message translates to:
+  /// **'{kind} alarm for the whole society'**
+  String alertSocietyWide(String kind);
+
+  /// No description provided for @acknowledge.
+  ///
+  /// In en, this message translates to:
+  /// **'On my way'**
+  String get acknowledge;
+
+  /// No description provided for @resolve.
+  ///
+  /// In en, this message translates to:
+  /// **'Resolved'**
+  String get resolve;
+
+  /// No description provided for @alertAcknowledged.
+  ///
+  /// In en, this message translates to:
+  /// **'A guard is on the way.'**
+  String get alertAcknowledged;
+
+  /// No description provided for @alertSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Guards and the committee have been alerted.'**
+  String get alertSent;
+
+  /// No description provided for @cancelAlert.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel (false alarm)'**
+  String get cancelAlert;
+
+  /// No description provided for @chooseGate.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose gate'**
+  String get chooseGate;
+
+  /// No description provided for @gateRefusedClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'{gate} is closed.'**
+  String gateRefusedClosed(String gate);
+
+  /// No description provided for @gateRefusedKind.
+  ///
+  /// In en, this message translates to:
+  /// **'{gate} does not take {kind}. Send them to another gate.'**
+  String gateRefusedKind(String gate, String kind);
+
+  /// No description provided for @gateRefusedVehicles.
+  ///
+  /// In en, this message translates to:
+  /// **'{gate} does not take vehicles.'**
+  String gateRefusedVehicles(String gate);
+
+  /// No description provided for @vehicleResident.
+  ///
+  /// In en, this message translates to:
+  /// **'Resident vehicle · {flat}'**
+  String vehicleResident(String flat);
+
+  /// No description provided for @vehicleUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Not a registered resident vehicle'**
+  String get vehicleUnknown;
+
+  /// No description provided for @vehicleIn.
+  ///
+  /// In en, this message translates to:
+  /// **'In'**
+  String get vehicleIn;
+
+  /// No description provided for @vehicleOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Out'**
+  String get vehicleOut;
+
+  /// No description provided for @vehicleLoggedIn.
+  ///
+  /// In en, this message translates to:
+  /// **'{number} logged in.'**
+  String vehicleLoggedIn(String number);
+
+  /// No description provided for @vehicleLoggedOut.
+  ///
+  /// In en, this message translates to:
+  /// **'{number} logged out.'**
+  String vehicleLoggedOut(String number);
+
+  /// No description provided for @logAsVisitor.
+  ///
+  /// In en, this message translates to:
+  /// **'Log as visitor'**
+  String get logAsVisitor;
+
+  /// No description provided for @sosTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Send an alert'**
+  String get sosTitle;
+
+  /// No description provided for @sosHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Guards and the committee are alerted at once. Your emergency contacts get an SMS.'**
+  String get sosHelp;
+
+  /// No description provided for @emergencyContacts.
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency contacts'**
+  String get emergencyContacts;
+
+  /// No description provided for @addContact.
+  ///
+  /// In en, this message translates to:
+  /// **'Add contact'**
+  String get addContact;
+
+  /// No description provided for @noContacts.
+  ///
+  /// In en, this message translates to:
+  /// **'No emergency contacts. They get an SMS when you send an SOS.'**
+  String get noContacts;
+
+  /// No description provided for @adminGates.
+  ///
+  /// In en, this message translates to:
+  /// **'Gates'**
+  String get adminGates;
+
+  /// No description provided for @addGate.
+  ///
+  /// In en, this message translates to:
+  /// **'Add gate'**
+  String get addGate;
+
+  /// No description provided for @gateName.
+  ///
+  /// In en, this message translates to:
+  /// **'Gate name'**
+  String get gateName;
+
+  /// No description provided for @gateTakes.
+  ///
+  /// In en, this message translates to:
+  /// **'Lets in'**
+  String get gateTakes;
+
+  /// No description provided for @gateVehicles.
+  ///
+  /// In en, this message translates to:
+  /// **'Vehicles allowed'**
+  String get gateVehicles;
+
+  /// No description provided for @gateOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get gateOpen;
+
+  /// No description provided for @retentionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy and retention'**
+  String get retentionTitle;
+
+  /// No description provided for @retentionVisits.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep visitor records for'**
+  String get retentionVisits;
+
+  /// No description provided for @retentionPhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep visitor photos for'**
+  String get retentionPhotos;
+
+  /// No description provided for @daysCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} days'**
+  String daysCount(int count);
+
+  /// No description provided for @retentionHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Older records and photos are deleted automatically every night.'**
+  String get retentionHelp;
+
+  /// No description provided for @gateKindMain.
+  ///
+  /// In en, this message translates to:
+  /// **'Main'**
+  String get gateKindMain;
+
+  /// No description provided for @gateKindPedestrian.
+  ///
+  /// In en, this message translates to:
+  /// **'Pedestrian'**
+  String get gateKindPedestrian;
+
+  /// No description provided for @gateKindService.
+  ///
+  /// In en, this message translates to:
+  /// **'Service'**
+  String get gateKindService;
+
+  /// No description provided for @gateKindVehicle.
+  ///
+  /// In en, this message translates to:
+  /// **'Vehicle'**
+  String get gateKindVehicle;
 }
 
 class _AppLocalizationsDelegate

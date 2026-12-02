@@ -368,4 +368,742 @@ class AppLocalizationsEn extends AppLocalizations {
   String importFailed(String reason) {
     return 'Import failed: $reason';
   }
+
+  @override
+  String get myFlat => 'My flat';
+
+  @override
+  String get sectionPeople => 'People';
+
+  @override
+  String get sectionVehicles => 'Vehicles';
+
+  @override
+  String get sectionPets => 'Pets';
+
+  @override
+  String get sectionPrivacy => 'Directory privacy';
+
+  @override
+  String get addPerson => 'Add person';
+
+  @override
+  String get addVehicle => 'Add vehicle';
+
+  @override
+  String get addPet => 'Add pet';
+
+  @override
+  String get roleOwner => 'Owner';
+
+  @override
+  String get roleTenant => 'Tenant';
+
+  @override
+  String get roleFamily => 'Family';
+
+  @override
+  String get you => 'You';
+
+  @override
+  String get statusInvited => 'Invited. Joins when they log in.';
+
+  @override
+  String get statusAwaiting => 'Waiting for committee approval';
+
+  @override
+  String get nameLabel => 'Name';
+
+  @override
+  String get nameOptional => 'Name (optional)';
+
+  @override
+  String get addingAs => 'Adding as';
+
+  @override
+  String get save => 'Save';
+
+  @override
+  String get remove => 'Remove';
+
+  @override
+  String removePersonConfirm(String name) {
+    return 'Remove $name from this flat?';
+  }
+
+  @override
+  String get personAdded =>
+      'Invited. They join when they log in with this number.';
+
+  @override
+  String get personAwaiting => 'Sent to the committee for approval.';
+
+  @override
+  String get vehicleNumber => 'Registration number';
+
+  @override
+  String get vehicleInvalid => 'Enter a registration number like MH 12 AB 1234';
+
+  @override
+  String get vehicleKindCar => 'Car';
+
+  @override
+  String get vehicleKindTwoWheeler => 'Two-wheeler';
+
+  @override
+  String get vehicleKindOther => 'Other';
+
+  @override
+  String get makeModel => 'Make and model (optional)';
+
+  @override
+  String get colour => 'Colour (optional)';
+
+  @override
+  String get parkingSlot => 'Parking slot (optional)';
+
+  @override
+  String get petName => 'Pet\'s name';
+
+  @override
+  String get species => 'Type';
+
+  @override
+  String get speciesDog => 'Dog';
+
+  @override
+  String get speciesCat => 'Cat';
+
+  @override
+  String get speciesOther => 'Other';
+
+  @override
+  String get breed => 'Breed (optional)';
+
+  @override
+  String get noVehicles => 'No vehicles added.';
+
+  @override
+  String get noPets => 'No pets added.';
+
+  @override
+  String get directoryListMe => 'Show me in the society directory';
+
+  @override
+  String get directoryListMeHelp => 'Neighbours see your name and flat number.';
+
+  @override
+  String get directoryShowPhone => 'Also show my mobile number';
+
+  @override
+  String get societyDirectory => 'Society directory';
+
+  @override
+  String get directoryEmpty => 'No one has chosen to be listed yet.';
+
+  @override
+  String get invalidPhone => 'Enter a valid 10-digit mobile number';
+
+  @override
+  String actionFailed(String reason) {
+    return 'Couldn\'t do that: $reason';
+  }
+
+  @override
+  String sendInvites(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Send $count invites',
+      one: 'Send 1 invite',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String invitesSent(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count invites sent.',
+      one: '1 invite sent.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String invitesFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count could not be sent. Try again later.',
+      one: '1 could not be sent. Try again later.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get colStatus => 'Status';
+
+  @override
+  String statusJoined(int count) {
+    return '$count joined';
+  }
+
+  @override
+  String get statusNotSent => 'Not sent';
+
+  @override
+  String get statusSent => 'Invited';
+
+  @override
+  String get requireApproval => 'Committee approves people residents add';
+
+  @override
+  String get requireApprovalHelp =>
+      'When on, tenants and family added by residents can join only after you approve them.';
+
+  @override
+  String approvalsTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count people waiting for approval',
+      one: '1 person waiting for approval',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String approvalAddedBy(String name) {
+    return 'Added by $name';
+  }
+
+  @override
+  String get decline => 'Decline';
+
+  @override
+  String get atTheGate => 'At the gate';
+
+  @override
+  String get noVisitorsToday => 'No visitors yet today.';
+
+  @override
+  String get visitorName => 'Visitor\'s name';
+
+  @override
+  String get visitorPhoneOptional => 'Visitor\'s mobile (optional)';
+
+  @override
+  String get purposeLabel => 'Purpose';
+
+  @override
+  String get kindGuest => 'Guest';
+
+  @override
+  String get kindDelivery => 'Delivery';
+
+  @override
+  String get kindCab => 'Cab';
+
+  @override
+  String get kindService => 'Service';
+
+  @override
+  String get kindDailyHelp => 'Daily help';
+
+  @override
+  String get whichFlat => 'Which flat?';
+
+  @override
+  String get searchFlat => 'Search flat';
+
+  @override
+  String get takePhoto => 'Take photo';
+
+  @override
+  String get retakePhoto => 'Retake';
+
+  @override
+  String get vehicleOptional => 'Vehicle number (optional)';
+
+  @override
+  String get sendForApproval => 'Send for approval';
+
+  @override
+  String requestSent(String flat) {
+    return 'Sent to $flat. Waiting for an answer.';
+  }
+
+  @override
+  String get statusWaiting => 'Waiting for flat';
+
+  @override
+  String get statusApproved => 'Approved';
+
+  @override
+  String get statusDenied => 'Denied';
+
+  @override
+  String get statusLeftAtGate => 'Leave at gate';
+
+  @override
+  String get statusInside => 'Inside';
+
+  @override
+  String get statusExited => 'Left';
+
+  @override
+  String get statusExpired => 'Cancelled';
+
+  @override
+  String get actionApprovedByCall => 'Approved on call';
+
+  @override
+  String get actionDeniedByCall => 'Denied on call';
+
+  @override
+  String get actionCancel => 'Visitor left';
+
+  @override
+  String get actionLetIn => 'Let in';
+
+  @override
+  String get actionExit => 'Mark exit';
+
+  @override
+  String get comingSoon => 'Coming in the next update';
+
+  @override
+  String get chooseFlatFirst => 'Choose a flat';
+
+  @override
+  String visitorAtGate(String name) {
+    return '$name is at the gate';
+  }
+
+  @override
+  String get leaveAtGate => 'Leave at gate';
+
+  @override
+  String get decidedOnCall => 'Decided on a call with the guard';
+
+  @override
+  String get noVisits => 'No visitors yet.';
+
+  @override
+  String get moreActions => 'More';
+
+  @override
+  String get actionParcelCollected => 'Handed over';
+
+  @override
+  String get enterCodeTitle => 'Enter code';
+
+  @override
+  String get codeHint => '6-digit code from the guest or staff';
+
+  @override
+  String get codeInvalid => 'This code is not valid now.';
+
+  @override
+  String get codeUsedUp => 'This code has already been used.';
+
+  @override
+  String passFor(String flat) {
+    return 'Guest for $flat';
+  }
+
+  @override
+  String validUntil(String time) {
+    return 'Valid until $time';
+  }
+
+  @override
+  String guestLetIn(String name, String flat) {
+    return '$name let in to $flat.';
+  }
+
+  @override
+  String get checkIn => 'Check in';
+
+  @override
+  String get checkOut => 'Check out';
+
+  @override
+  String staffCheckedIn(String name) {
+    return '$name checked in.';
+  }
+
+  @override
+  String staffCheckedOut(String name) {
+    return '$name checked out.';
+  }
+
+  @override
+  String worksFor(String flats) {
+    return 'Works for $flats';
+  }
+
+  @override
+  String policeVerification(String status) {
+    return 'Police verification: $status';
+  }
+
+  @override
+  String get verificationNotSubmitted => 'Not submitted';
+
+  @override
+  String get verificationSubmitted => 'Submitted';
+
+  @override
+  String get verificationVerified => 'Verified';
+
+  @override
+  String get verificationRejected => 'Rejected';
+
+  @override
+  String offlineBanner(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count entries will sync when the network is back.',
+      one: '1 entry will sync when the network is back.',
+      zero: 'nothing is waiting to sync.',
+    );
+    return 'No network. Codes still work; $_temp0';
+  }
+
+  @override
+  String syncingBanner(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count entries waiting to sync.',
+      one: '1 entry waiting to sync.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String refusedBanner(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count entries were refused:',
+      one: '1 entry was refused:',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dismiss => 'Dismiss';
+
+  @override
+  String get clear => 'Clear';
+
+  @override
+  String get guestName => 'Guest\'s name';
+
+  @override
+  String get guestPhoneOptional => 'Guest\'s mobile (optional)';
+
+  @override
+  String get passOnce => 'One visit today';
+
+  @override
+  String get passDays => 'Several days';
+
+  @override
+  String passDaysCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get createPass => 'Create code';
+
+  @override
+  String passCreatedTitle(String name) {
+    return 'Code for $name';
+  }
+
+  @override
+  String get passShareHelp =>
+      'Share this code with your guest. The guard will ask for it at the gate.';
+
+  @override
+  String get copyMessage => 'Copy message';
+
+  @override
+  String get copied => 'Copied';
+
+  @override
+  String passShareMessage(String society, String code, String time) {
+    return '$society: your entry code is $code. Valid until $time. Show it to the guard.';
+  }
+
+  @override
+  String get activePasses => 'Pre-approved guests';
+
+  @override
+  String get passOneVisit => 'One visit';
+
+  @override
+  String get passAnyVisits => 'Any number of visits';
+
+  @override
+  String get cancelPass => 'Cancel code';
+
+  @override
+  String get deliveriesTitle => 'Deliveries';
+
+  @override
+  String get ruleAsk => 'Ask me each time';
+
+  @override
+  String get ruleLeaveAtGate => 'Leave at the gate';
+
+  @override
+  String get ruleAllowIn => 'Let them in';
+
+  @override
+  String get dailyHelpTitle => 'Daily help';
+
+  @override
+  String get addDailyHelp => 'Add daily help';
+
+  @override
+  String get noDailyHelp => 'No daily help added.';
+
+  @override
+  String get serviceMaid => 'Maid';
+
+  @override
+  String get serviceCook => 'Cook';
+
+  @override
+  String get serviceDriver => 'Driver';
+
+  @override
+  String get serviceNanny => 'Nanny';
+
+  @override
+  String get serviceCarCleaner => 'Car cleaner';
+
+  @override
+  String get serviceOther => 'Other';
+
+  @override
+  String staffCode(String code) {
+    return 'Entry code $code';
+  }
+
+  @override
+  String staffAddedHelp(String name, String code) {
+    return '$name\'s entry code is $code. They tell the guard this code every day.';
+  }
+
+  @override
+  String get attendanceTitle => 'Attendance';
+
+  @override
+  String get noAttendance => 'No entries yet.';
+
+  @override
+  String inAt(String time) {
+    return 'In $time';
+  }
+
+  @override
+  String outAt(String time) {
+    return 'Out $time';
+  }
+
+  @override
+  String parcelCollectedAt(String time) {
+    return 'Collected $time';
+  }
+
+  @override
+  String get adminDailyHelp => 'Daily help';
+
+  @override
+  String get colName => 'Name';
+
+  @override
+  String get colService => 'Work';
+
+  @override
+  String get colPhone => 'Mobile';
+
+  @override
+  String get colVerification => 'Police verification';
+
+  @override
+  String get noStaff => 'No daily help registered yet.';
+
+  @override
+  String get guardVehicle => 'Vehicle';
+
+  @override
+  String get raiseAlarm => 'Raise alarm';
+
+  @override
+  String get alertKindSos => 'SOS';
+
+  @override
+  String get alertKindMedical => 'Medical';
+
+  @override
+  String get alertKindFire => 'Fire';
+
+  @override
+  String get alertKindSecurity => 'Security';
+
+  @override
+  String get alarmNote => 'What is happening? (optional)';
+
+  @override
+  String get sendAlarm => 'Send alarm';
+
+  @override
+  String alertFrom(String kind, String flat) {
+    return '$kind from $flat';
+  }
+
+  @override
+  String alertSocietyWide(String kind) {
+    return '$kind alarm for the whole society';
+  }
+
+  @override
+  String get acknowledge => 'On my way';
+
+  @override
+  String get resolve => 'Resolved';
+
+  @override
+  String get alertAcknowledged => 'A guard is on the way.';
+
+  @override
+  String get alertSent => 'Guards and the committee have been alerted.';
+
+  @override
+  String get cancelAlert => 'Cancel (false alarm)';
+
+  @override
+  String get chooseGate => 'Choose gate';
+
+  @override
+  String gateRefusedClosed(String gate) {
+    return '$gate is closed.';
+  }
+
+  @override
+  String gateRefusedKind(String gate, String kind) {
+    return '$gate does not take $kind. Send them to another gate.';
+  }
+
+  @override
+  String gateRefusedVehicles(String gate) {
+    return '$gate does not take vehicles.';
+  }
+
+  @override
+  String vehicleResident(String flat) {
+    return 'Resident vehicle · $flat';
+  }
+
+  @override
+  String get vehicleUnknown => 'Not a registered resident vehicle';
+
+  @override
+  String get vehicleIn => 'In';
+
+  @override
+  String get vehicleOut => 'Out';
+
+  @override
+  String vehicleLoggedIn(String number) {
+    return '$number logged in.';
+  }
+
+  @override
+  String vehicleLoggedOut(String number) {
+    return '$number logged out.';
+  }
+
+  @override
+  String get logAsVisitor => 'Log as visitor';
+
+  @override
+  String get sosTitle => 'Send an alert';
+
+  @override
+  String get sosHelp =>
+      'Guards and the committee are alerted at once. Your emergency contacts get an SMS.';
+
+  @override
+  String get emergencyContacts => 'Emergency contacts';
+
+  @override
+  String get addContact => 'Add contact';
+
+  @override
+  String get noContacts =>
+      'No emergency contacts. They get an SMS when you send an SOS.';
+
+  @override
+  String get adminGates => 'Gates';
+
+  @override
+  String get addGate => 'Add gate';
+
+  @override
+  String get gateName => 'Gate name';
+
+  @override
+  String get gateTakes => 'Lets in';
+
+  @override
+  String get gateVehicles => 'Vehicles allowed';
+
+  @override
+  String get gateOpen => 'Open';
+
+  @override
+  String get retentionTitle => 'Privacy and retention';
+
+  @override
+  String get retentionVisits => 'Keep visitor records for';
+
+  @override
+  String get retentionPhotos => 'Keep visitor photos for';
+
+  @override
+  String daysCount(int count) {
+    return '$count days';
+  }
+
+  @override
+  String get retentionHelp =>
+      'Older records and photos are deleted automatically every night.';
+
+  @override
+  String get gateKindMain => 'Main';
+
+  @override
+  String get gateKindPedestrian => 'Pedestrian';
+
+  @override
+  String get gateKindService => 'Service';
+
+  @override
+  String get gateKindVehicle => 'Vehicle';
 }

@@ -66,10 +66,10 @@ NFR-26 (insert-only ledger, tested).
 |---|---|---|
 | 0 | 4 – 15 Jan | Supabase project in Mumbai, SMS provider, payment sandbox, store accounts. Project skeleton (done). |
 | 1 | 18 – 29 Jan | Memberships and society switching; admin creates the society, blocks and units; Excel import (**built early, 25 Nov 2026**) |
-| 2 | 1 – 12 Feb | Member invites by SMS link, unit profiles, directory with privacy settings |
-| 3 | 15 – 26 Feb | Guard logs a visitor; the resident approves in real time with push |
-| 4 | 1 – 12 Mar | Pre-approval codes, deliveries, daily help, guard offline mode |
-| 5 | 15 – 26 Mar | Vehicles, SOS, retention job, multiple gates |
+| 2 | 1 – 12 Feb | Member invites by SMS link, unit profiles, directory with privacy settings (**built early, 26 Nov 2026**; SMS delivery waits for DLT approval; flat documents move to the sprint that adds file storage) |
+| 3 | 15 – 26 Feb | Guard logs a visitor; the resident approves in real time with push (**built early, 26 Nov 2026**: real-time approval and SMS fallback; the phone's push connection waits for a Firebase project) |
+| 4 | 1 – 12 Mar | Pre-approval codes, deliveries, daily help, guard offline mode (**built early, 26 Nov 2026**; QR scanning and face/card entry later) |
+| 5 | 15 – 26 Mar | Vehicles, SOS, retention job, multiple gates (**built early, 3 Dec 2026**, plus the NFR-06 SMS fallback job) |
 | 6 | 29 Mar – 9 Apr | Billing heads, invoice runs, ledger posting |
 | 7 | 12 – 23 Apr | Online payment (sandbox), webhook, receipts, allocation |
 | 8 | 26 Apr – 7 May | Interest and late fees, reminders, defaulter list, cash and cheque entry |

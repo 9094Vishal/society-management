@@ -44,8 +44,4 @@ npx supabase link --project-ref <your-project-ref>
 npx supabase db push
 ```
 
-Then schedule the retention job in the SQL editor (needs the `pg_cron` extension):
-
-```sql
-select cron.schedule('purge-gate-data', '30 21 * * *', 'select purge_expired_gate_data()'); -- 03:00 IST
-```
+Then schedule the background jobs as described in [supabase/README.md](supabase/README.md).

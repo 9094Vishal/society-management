@@ -112,5 +112,60 @@ void main() {
     expect(find.text('A-101'), findsOneWidget);
     expect(find.text('Meera Joshi'), findsOneWidget);
     expect(find.text('Shop 1'), findsOneWidget);
+
+    // Two flats have invites waiting to go out by SMS.
+    expect(find.text('Not sent'), findsNWidgets(2));
+    await tester.tap(find.byKey(const Key('send-invites')));
+    await tester.pumpAndSettle();
+    expect(find.text('3 invites sent.'), findsOneWidget);
+    expect(find.text('Invited'), findsNWidgets(2));
+    expect(find.byKey(const Key('send-invites')), findsNothing);
+  });
+
+  testWidgets('the committee approves people residents added', (tester) async {
+    tester.view.physicalSize = const Size(1440, 1000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    const society = 'society-x';
+    final repo = DemoSocietyRepository(memberships: const [
+      Membership(id: 'm1', societyId: society, societyName: 'Green Meadows', role: MemberRole.committee),
+    ])
+      ..addApprovalRequest(society, const ApprovalRequest(
+          id: 'inv-1', unitLabel: 'A-101', phone: '+919811100002', role: MemberRole.family,
+          fullName: 'Dev Joshi', invitedByName: 'Meera Joshi'))
+      ..addApprovalRequest(society, const ApprovalRequest(
+          id: 'inv-2', unitLabel: 'B-202', phone: '+919811100003', role: MemberRole.tenant));
+
+    await tester.pumpWidget(ProviderScope(
+      overrides: [societyRepositoryProvider.overrideWithValue(repo)],
+      child: const AanganAdminApp(),
+    ));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('phone')), '9876543210');
+    await tester.tap(find.byKey(const Key('submit')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('otp')), '123456');
+    await tester.tap(find.byKey(const Key('submit')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Members'));
+    await tester.pumpAndSettle();
+
+    // The setting is off by default and can be switched on.
+    expect(tester.widget<SwitchListTile>(find.byKey(const Key('require-approval'))).value, isFalse);
+    await tester.tap(find.byKey(const Key('require-approval')));
+    await tester.pumpAndSettle();
+    expect(tester.widget<SwitchListTile>(find.byKey(const Key('require-approval'))).value, isTrue);
+    expect(await repo.requiresApproval(society), isTrue);
+
+    expect(find.text('2 people waiting for approval'), findsOneWidget);
+    expect(find.text('Dev Joshi · Family · A-101'), findsOneWidget);
+    expect(find.text('+919811100002 · Added by Meera Joshi'), findsOneWidget);
+    await tester.tap(find.text('Approve').first);
+    await tester.pumpAndSettle();
+    expect(find.text('1 person waiting for approval'), findsOneWidget);
+    await tester.tap(find.text('Decline'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('approvals')), findsNothing);
   });
 }

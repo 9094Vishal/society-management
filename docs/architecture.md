@@ -55,6 +55,13 @@ docs/              scope, architecture, decisions
   authenticated`, then `grant` only to the role that needs it. Supabase grants
   new functions to everyone by default, and SECURITY DEFINER functions bypass
   RLS. The tests mirror Supabase's default grants to catch any that are missed.
+- Permission checks in PL/pgSQL: wrap the condition in `coalesce(..., false)`.
+  `if not (x or y)` does not raise when x or y is NULL (for example a role
+  lookup that finds nothing), and that silently lets the caller through. Two
+  such holes were caught by tests in sprint 4.
+- Gate actions from the guard device carry a client id and the time they
+  happened, and the server records each id once (`gate_ops`), so the
+  offline queue can retry safely.
 - Every user-facing string goes in `packages/core/lib/l10n/arb/app_en.arb`,
   with Hindi, Marathi and Gujarati added at the same time.
 - No Aadhaar numbers, ever. No secrets in the apps: only the publishable

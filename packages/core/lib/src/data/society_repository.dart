@@ -3,6 +3,9 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../auth/auth_controller.dart';
 import '../import/unit_import.dart';
+import '../models/flat.dart';
+import '../models/gates.dart';
+import '../models/passes.dart';
 import '../models/roles.dart';
 import '../models/society.dart';
 
@@ -18,6 +21,25 @@ abstract interface class SocietyRepository {
 
   /// All-or-nothing; throws [SocietyRepositoryException] if the server rejects a row.
   Future<ImportSummary> importUnits(String societyId, List<UnitImportRow> rows);
+
+  /// Sends SMS invites not yet sent (FR-SET-04).
+  Future<SendInvitesResult> sendInvites(String societyId);
+  Future<bool> requiresApproval(String societyId);
+  Future<void> setRequiresApproval(String societyId, bool value);
+  Future<List<ApprovalRequest>> awaitingApproval(String societyId);
+  Future<void> reviewInvite(String inviteId, {required bool approve});
+
+  /// All daily help in the society, for police verification (FR-GATE-04).
+  Future<List<Staff>> staff(String societyId);
+  Future<void> setPoliceVerification(String staffId, PoliceVerification status);
+
+  /// Gates and their rules (FR-GATE-05). [saveGate] creates when id is empty.
+  Future<List<Gate>> gates(String societyId);
+  Future<void> saveGate(String societyId, Gate gate);
+
+  /// Days to keep visitor records and photos (FR-GATE-09).
+  Future<({int visits, int photos})> retention(String societyId);
+  Future<void> setRetention(String societyId, {required int visits, required int photos});
 }
 
 class SocietyRepositoryException implements Exception {
@@ -78,6 +100,72 @@ class SupabaseSocietyRepository implements SocietyRepository {
         });
         return ImportSummary.fromJson(result);
       });
+
+  @override
+  Future<SendInvitesResult> sendInvites(String societyId) async {
+    try {
+      final res = await _db.functions.invoke('send-invites', body: {'society_id': societyId});
+      final data = res.data as Map<String, dynamic>;
+      return SendInvitesResult(sent: (data['sent'] as num).toInt(), failed: (data['failed'] as num).toInt());
+    } on FunctionException catch (e) {
+      final details = e.details;
+      throw SocietyRepositoryException(details is Map ? '${details['error']}' : '$details');
+    }
+  }
+
+  @override
+  Future<bool> requiresApproval(String societyId) => _guard(() async =>
+      (await _db.from('societies').select('require_member_approval').eq('id', societyId).single())['require_member_approval'] as bool);
+
+  @override
+  Future<void> setRequiresApproval(String societyId, bool value) =>
+      _guard(() => _db.from('societies').update({'require_member_approval': value}).eq('id', societyId));
+
+  @override
+  Future<List<ApprovalRequest>> awaitingApproval(String societyId) => _guard(() async {
+        final rows = await _db.from('invites_awaiting_approval').select().eq('society_id', societyId).order('created_at');
+        return rows.map(ApprovalRequest.fromJson).toList();
+      });
+
+  @override
+  Future<void> reviewInvite(String inviteId, {required bool approve}) =>
+      _guard(() => _db.rpc<void>('review_invite', params: {'p_invite': inviteId, 'p_approve': approve}));
+
+  @override
+  Future<List<Staff>> staff(String societyId) => _guard(() async {
+        final rows =
+            await _db.from('staff').select().eq('society_id', societyId).eq('active', true).order('full_name');
+        return rows.map(Staff.fromJson).toList();
+      });
+
+  @override
+  Future<void> setPoliceVerification(String staffId, PoliceVerification status) => _guard(() =>
+      _db.rpc<void>('set_police_verification', params: {'p_staff': staffId, 'p_status': status.dbName}));
+
+  @override
+  Future<List<Gate>> gates(String societyId) => _guard(() async =>
+      (await _db.from('gates').select().eq('society_id', societyId).order('name')).map(Gate.fromJson).toList());
+
+  @override
+  Future<void> saveGate(String societyId, Gate gate) => _guard(() async {
+        final row = {...gate.toJson(), 'society_id': societyId}..remove('id');
+        if (gate.id.isEmpty) {
+          await _db.from('gates').insert(row);
+        } else {
+          await _db.from('gates').update(row).eq('id', gate.id);
+        }
+      });
+
+  @override
+  Future<({int visits, int photos})> retention(String societyId) => _guard(() async {
+        final r = await _db.from('societies').select('visit_retention_days, photo_retention_days').eq('id', societyId).single();
+        return (visits: r['visit_retention_days'] as int, photos: r['photo_retention_days'] as int);
+      });
+
+  @override
+  Future<void> setRetention(String societyId, {required int visits, required int photos}) => _guard(() => _db
+      .from('societies')
+      .update({'visit_retention_days': visits, 'photo_retention_days': photos}).eq('id', societyId));
 }
 
 /// In-memory stand-in used when no backend is configured, so every screen
@@ -91,8 +179,101 @@ class DemoSocietyRepository implements SocietyRepository {
 
   String _id(String prefix) => '$prefix-${_nextId++}';
 
+  final Map<String, bool> _requireApproval = {};
+  final Map<String, List<ApprovalRequest>> _approvals = {};
+
+  /// Lets demo screens show an approval request.
+  void addApprovalRequest(String societyId, ApprovalRequest request) =>
+      _approvals.putIfAbsent(societyId, () => []).add(request);
+
   @override
   Future<int> claimInvites() async => 0;
+
+  @override
+  Future<SendInvitesResult> sendInvites(String societyId) async {
+    var sent = 0;
+    for (final u in _units[societyId] ?? <_DemoUnit>[]) {
+      sent += u.unsent;
+      u.unsent = 0;
+    }
+    return SendInvitesResult(sent: sent, failed: 0);
+  }
+
+  @override
+  Future<bool> requiresApproval(String societyId) async => _requireApproval[societyId] ?? false;
+
+  @override
+  Future<void> setRequiresApproval(String societyId, bool value) async => _requireApproval[societyId] = value;
+
+  @override
+  Future<List<ApprovalRequest>> awaitingApproval(String societyId) async => List.of(_approvals[societyId] ?? const []);
+
+  @override
+  Future<void> reviewInvite(String inviteId, {required bool approve}) async {
+    for (final list in _approvals.values) {
+      list.removeWhere((r) => r.id == inviteId);
+    }
+  }
+
+  /// Demo staff, keyed by society.
+  final Map<String, List<Staff>> demoStaff = {};
+  final Map<String, List<Gate>> demoGates = {};
+  final Map<String, ({int visits, int photos})> _retention = {};
+
+  @override
+  Future<List<Gate>> gates(String societyId) async =>
+      List.of(demoGates[societyId] ?? [const Gate(id: 'gate-main', name: 'Main gate')]);
+
+  @override
+  Future<void> saveGate(String societyId, Gate gate) async {
+    if (gate.name.trim().isEmpty) throw const SocietyRepositoryException('gate name is required');
+    if (gate.allowedKinds.isEmpty) throw const SocietyRepositoryException('a gate must take someone');
+    final list = demoGates[societyId] ??= [const Gate(id: 'gate-main', name: 'Main gate')];
+    if (gate.id.isEmpty) {
+      list.add(Gate(
+          id: 'gate-${list.length + 1}',
+          name: gate.name,
+          kind: gate.kind,
+          allowedKinds: gate.allowedKinds,
+          allowsVehicles: gate.allowsVehicles,
+          active: gate.active));
+    } else {
+      list[list.indexWhere((g) => g.id == gate.id)] = gate;
+    }
+  }
+
+  @override
+  Future<({int visits, int photos})> retention(String societyId) async => _retention[societyId] ?? (visits: 365, photos: 90);
+
+  @override
+  Future<void> setRetention(String societyId, {required int visits, required int photos}) async {
+    if (visits < 30 || visits > 365 || photos < 7 || photos > 90) {
+      throw const SocietyRepositoryException('retention out of range');
+    }
+    _retention[societyId] = (visits: visits, photos: photos);
+  }
+
+  @override
+  Future<List<Staff>> staff(String societyId) async => List.of(demoStaff[societyId] ?? const []);
+
+  @override
+  Future<void> setPoliceVerification(String staffId, PoliceVerification status) async {
+    for (final list in demoStaff.values) {
+      for (var i = 0; i < list.length; i++) {
+        final s = list[i];
+        if (s.id == staffId) {
+          list[i] = Staff(
+              id: s.id,
+              fullName: s.fullName,
+              service: s.service,
+              entryCode: s.entryCode,
+              verification: status,
+              phone: s.phone,
+              units: s.units);
+        }
+      }
+    }
+  }
 
   @override
   Future<List<Membership>> myMemberships() async => List.unmodifiable(_memberships);
@@ -128,6 +309,7 @@ class DemoSocietyRepository implements SocietyRepository {
           owners: u.owner,
           tenants: u.tenant,
           pendingInvites: (u.ownerPhone != null ? 1 : 0) + (u.tenantPhone != null ? 1 : 0),
+          unsentInvites: u.unsent,
         ),
     ];
   }
@@ -156,13 +338,15 @@ class DemoSocietyRepository implements SocietyRepository {
       if (r.ownerPhone != null) {
         unit
           ..owner = r.ownerName ?? r.ownerPhone
-          ..ownerPhone = r.ownerPhone;
+          ..ownerPhone = r.ownerPhone
+          ..unsent += 1;
         invites++;
       }
       if (r.tenantPhone != null) {
         unit
           ..tenant = r.tenantName ?? r.tenantPhone
-          ..tenantPhone = r.tenantPhone;
+          ..tenantPhone = r.tenantPhone
+          ..unsent += 1;
         invites++;
       }
       if (r.openingBalancePaise != 0 && !unit.balancePosted) {
@@ -191,6 +375,7 @@ class _DemoUnit {
   String? type;
   String? owner, ownerPhone, tenant, tenantPhone;
   bool balancePosted = false;
+  int unsent = 0;
 }
 
 /// Apps override this in demo mode to start with sample memberships.

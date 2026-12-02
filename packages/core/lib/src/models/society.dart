@@ -67,6 +67,8 @@ class RosterEntry {
     this.tenants,
     this.pendingInvites = 0,
     this.activeMembers = 0,
+    this.unsentInvites = 0,
+    this.awaitingApproval = 0,
   });
 
   factory RosterEntry.fromJson(Map<String, dynamic> j) => RosterEntry(
@@ -80,6 +82,8 @@ class RosterEntry {
         tenants: j['tenants'] as String?,
         pendingInvites: (j['pending_invites'] as num?)?.toInt() ?? 0,
         activeMembers: (j['active_members'] as num?)?.toInt() ?? 0,
+        unsentInvites: (j['unsent_invites'] as num?)?.toInt() ?? 0,
+        awaitingApproval: (j['awaiting_approval'] as num?)?.toInt() ?? 0,
       );
 
   final String id;
@@ -92,6 +96,10 @@ class RosterEntry {
   final String? tenants;
   final int pendingInvites;
   final int activeMembers;
+
+  /// Invites not yet sent by SMS.
+  final int unsentInvites;
+  final int awaitingApproval;
 
   String get label => block == null ? number : '$block-$number';
 }

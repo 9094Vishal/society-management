@@ -1,8 +1,12 @@
 import 'package:aangan_core/aangan_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../session/membership_picker.dart';
+import '../gate/alerts.dart';
+import 'preapprove_screen.dart';
+import 'visitors.dart';
 
 /// Resident app frame. Screens follow the ResidentApproval, ResidentPreapprove,
 /// ResidentDues and ResidentHelpdesk boards on the design canvas.
@@ -19,16 +23,24 @@ class _ResidentShellState extends ConsumerState<ResidentShell> {
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
+    final unitId = ref.watch(activeMembershipProvider)?.unitId;
     final pages = [
-      _HomeTab(t: t),
-      _Placeholder(title: t.navVisitors, note: 'FR-GATE-01, FR-GATE-03'),
+      _HomeTab(t: t, unitId: unitId, societyId: ref.watch(activeMembershipProvider)?.societyId),
+      unitId == null ? _Placeholder(title: t.navVisitors, note: 'FR-GATE-01') : VisitorsTab(unitId: unitId),
       _Placeholder(title: t.duesTitle, note: 'FR-BILL-04, FR-BILL-06'),
       _Placeholder(title: t.navHelpdesk, note: 'FR-HELP-01 to 03'),
     ];
-    return Scaffold(
+    final scaffold = Scaffold(
       appBar: AppBar(
         title: _MembershipTitle(membership: ref.watch(activeMembershipProvider)),
         actions: [
+          if (ref.watch(activeMembershipProvider)?.unitId != null)
+            IconButton(
+              key: const Key('my-flat'),
+              tooltip: t.myFlat,
+              icon: const Icon(Icons.apartment_outlined),
+              onPressed: () => context.push('/resident/flat'),
+            ),
           const SwitchMembershipButton(),
           IconButton(
             tooltip: t.logout,
@@ -54,12 +66,15 @@ class _ResidentShellState extends ConsumerState<ResidentShell> {
         ],
       ),
     );
+    return unitId == null ? scaffold : VisitRequestListener(unitId: unitId, child: scaffold);
   }
 }
 
 class _HomeTab extends StatelessWidget {
-  const _HomeTab({required this.t});
+  const _HomeTab({required this.t, required this.unitId, required this.societyId});
   final AppLocalizations t;
+  final String? unitId;
+  final String? societyId;
 
   @override
   Widget build(BuildContext context) {
@@ -67,6 +82,9 @@ class _HomeTab extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.all(AanganSpace.lg),
       children: [
+        if (societyId != null) AlertsPanel(societyId: societyId!, responder: false),
+        const SizedBox(height: AanganSpace.sm),
+        if (unitId != null) PendingVisits(unitId: unitId!),
         Card(
           child: Padding(
             padding: const EdgeInsets.all(AanganSpace.lg),
@@ -87,7 +105,10 @@ class _HomeTab extends StatelessWidget {
         Row(children: [
           Expanded(
             child: OutlinedButton.icon(
-              onPressed: () {},
+              key: const Key('open-preapprove'),
+              onPressed: unitId == null
+                  ? null
+                  : () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const PreapproveScreen())),
               icon: const Icon(Icons.qr_code_2),
               label: Text(t.preapproveGuest, textAlign: TextAlign.center),
             ),
@@ -103,8 +124,27 @@ class _HomeTab extends StatelessWidget {
         ]),
         const SizedBox(height: AanganSpace.md),
         FilledButton.icon(
+          key: const Key('sos'),
           style: FilledButton.styleFrom(backgroundColor: AanganColors.danger),
-          onPressed: () {},
+          onPressed: unitId == null
+              ? null
+              : () => showAlertSheet(
+                    context,
+                    title: t.sosTitle,
+                    help: t.sosHelp,
+                    kinds: AlertKind.values,
+                    send: (kind, note) async {
+                      final messenger = ScaffoldMessenger.of(context);
+                      try {
+                        await ProviderScope.containerOf(context).read(gateRepositoryProvider).raiseSos(unitId!, kind, note: note);
+                        messenger
+                          ..hideCurrentSnackBar()
+                          ..showSnackBar(SnackBar(content: Text(t.alertSent)));
+                      } on SocietyRepositoryException catch (e) {
+                        messenger.showSnackBar(SnackBar(content: Text(t.actionFailed(e.message))));
+                      }
+                    },
+                  ),
           icon: const Icon(Icons.sos),
           label: Text(t.sos),
         ),

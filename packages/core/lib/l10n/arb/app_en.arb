@@ -202,5 +202,485 @@
         "type": "String"
       }
     }
-  }
+  },
+  "myFlat": "My flat",
+  "sectionPeople": "People",
+  "sectionVehicles": "Vehicles",
+  "sectionPets": "Pets",
+  "sectionPrivacy": "Directory privacy",
+  "addPerson": "Add person",
+  "addVehicle": "Add vehicle",
+  "addPet": "Add pet",
+  "roleOwner": "Owner",
+  "roleTenant": "Tenant",
+  "roleFamily": "Family",
+  "you": "You",
+  "statusInvited": "Invited. Joins when they log in.",
+  "statusAwaiting": "Waiting for committee approval",
+  "nameLabel": "Name",
+  "nameOptional": "Name (optional)",
+  "addingAs": "Adding as",
+  "save": "Save",
+  "remove": "Remove",
+  "removePersonConfirm": "Remove {name} from this flat?",
+  "@removePersonConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "personAdded": "Invited. They join when they log in with this number.",
+  "personAwaiting": "Sent to the committee for approval.",
+  "vehicleNumber": "Registration number",
+  "vehicleInvalid": "Enter a registration number like MH 12 AB 1234",
+  "vehicleKindCar": "Car",
+  "vehicleKindTwoWheeler": "Two-wheeler",
+  "vehicleKindOther": "Other",
+  "makeModel": "Make and model (optional)",
+  "colour": "Colour (optional)",
+  "parkingSlot": "Parking slot (optional)",
+  "petName": "Pet's name",
+  "species": "Type",
+  "speciesDog": "Dog",
+  "speciesCat": "Cat",
+  "speciesOther": "Other",
+  "breed": "Breed (optional)",
+  "noVehicles": "No vehicles added.",
+  "noPets": "No pets added.",
+  "directoryListMe": "Show me in the society directory",
+  "directoryListMeHelp": "Neighbours see your name and flat number.",
+  "directoryShowPhone": "Also show my mobile number",
+  "societyDirectory": "Society directory",
+  "directoryEmpty": "No one has chosen to be listed yet.",
+  "invalidPhone": "Enter a valid 10-digit mobile number",
+  "actionFailed": "Couldn't do that: {reason}",
+  "@actionFailed": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "sendInvites": "{count, plural, =1{Send 1 invite} other{Send {count} invites}}",
+  "@sendInvites": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "invitesSent": "{count, plural, =1{1 invite sent.} other{{count} invites sent.}}",
+  "@invitesSent": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "invitesFailed": "{count, plural, =1{1 could not be sent. Try again later.} other{{count} could not be sent. Try again later.}}",
+  "@invitesFailed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "colStatus": "Status",
+  "statusJoined": "{count} joined",
+  "@statusJoined": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statusNotSent": "Not sent",
+  "statusSent": "Invited",
+  "requireApproval": "Committee approves people residents add",
+  "requireApprovalHelp": "When on, tenants and family added by residents can join only after you approve them.",
+  "approvalsTitle": "{count, plural, =1{1 person waiting for approval} other{{count} people waiting for approval}}",
+  "@approvalsTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "approvalAddedBy": "Added by {name}",
+  "@approvalAddedBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "decline": "Decline",
+  "atTheGate": "At the gate",
+  "noVisitorsToday": "No visitors yet today.",
+  "visitorName": "Visitor's name",
+  "visitorPhoneOptional": "Visitor's mobile (optional)",
+  "purposeLabel": "Purpose",
+  "kindGuest": "Guest",
+  "kindDelivery": "Delivery",
+  "kindCab": "Cab",
+  "kindService": "Service",
+  "kindDailyHelp": "Daily help",
+  "whichFlat": "Which flat?",
+  "searchFlat": "Search flat",
+  "takePhoto": "Take photo",
+  "retakePhoto": "Retake",
+  "vehicleOptional": "Vehicle number (optional)",
+  "sendForApproval": "Send for approval",
+  "requestSent": "Sent to {flat}. Waiting for an answer.",
+  "@requestSent": {
+    "placeholders": {
+      "flat": {
+        "type": "String"
+      }
+    }
+  },
+  "statusWaiting": "Waiting for flat",
+  "statusApproved": "Approved",
+  "statusDenied": "Denied",
+  "statusLeftAtGate": "Leave at gate",
+  "statusInside": "Inside",
+  "statusExited": "Left",
+  "statusExpired": "Cancelled",
+  "actionApprovedByCall": "Approved on call",
+  "actionDeniedByCall": "Denied on call",
+  "actionCancel": "Visitor left",
+  "actionLetIn": "Let in",
+  "actionExit": "Mark exit",
+  "comingSoon": "Coming in the next update",
+  "chooseFlatFirst": "Choose a flat",
+  "visitorAtGate": "{name} is at the gate",
+  "@visitorAtGate": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "leaveAtGate": "Leave at gate",
+  "decidedOnCall": "Decided on a call with the guard",
+  "noVisits": "No visitors yet.",
+  "moreActions": "More",
+  "actionParcelCollected": "Handed over",
+  "enterCodeTitle": "Enter code",
+  "codeHint": "6-digit code from the guest or staff",
+  "codeInvalid": "This code is not valid now.",
+  "codeUsedUp": "This code has already been used.",
+  "passFor": "Guest for {flat}",
+  "@passFor": {
+    "placeholders": {
+      "flat": {
+        "type": "String"
+      }
+    }
+  },
+  "validUntil": "Valid until {time}",
+  "@validUntil": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "guestLetIn": "{name} let in to {flat}.",
+  "@guestLetIn": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "flat": {
+        "type": "String"
+      }
+    }
+  },
+  "checkIn": "Check in",
+  "checkOut": "Check out",
+  "staffCheckedIn": "{name} checked in.",
+  "@staffCheckedIn": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "staffCheckedOut": "{name} checked out.",
+  "@staffCheckedOut": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "worksFor": "Works for {flats}",
+  "@worksFor": {
+    "placeholders": {
+      "flats": {
+        "type": "String"
+      }
+    }
+  },
+  "policeVerification": "Police verification: {status}",
+  "@policeVerification": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "verificationNotSubmitted": "Not submitted",
+  "verificationSubmitted": "Submitted",
+  "verificationVerified": "Verified",
+  "verificationRejected": "Rejected",
+  "offlineBanner": "No network. Codes still work; {count, plural, =0{nothing is waiting to sync.} =1{1 entry will sync when the network is back.} other{{count} entries will sync when the network is back.}}",
+  "@offlineBanner": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "syncingBanner": "{count, plural, =1{1 entry waiting to sync.} other{{count} entries waiting to sync.}}",
+  "@syncingBanner": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "refusedBanner": "{count, plural, =1{1 entry was refused:} other{{count} entries were refused:}}",
+  "@refusedBanner": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dismiss": "Dismiss",
+  "clear": "Clear",
+  "guestName": "Guest's name",
+  "guestPhoneOptional": "Guest's mobile (optional)",
+  "passOnce": "One visit today",
+  "passDays": "Several days",
+  "passDaysCount": "{count, plural, =1{1 day} other{{count} days}}",
+  "@passDaysCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "createPass": "Create code",
+  "passCreatedTitle": "Code for {name}",
+  "@passCreatedTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "passShareHelp": "Share this code with your guest. The guard will ask for it at the gate.",
+  "copyMessage": "Copy message",
+  "copied": "Copied",
+  "passShareMessage": "{society}: your entry code is {code}. Valid until {time}. Show it to the guard.",
+  "@passShareMessage": {
+    "placeholders": {
+      "society": {
+        "type": "String"
+      },
+      "code": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "activePasses": "Pre-approved guests",
+  "passOneVisit": "One visit",
+  "passAnyVisits": "Any number of visits",
+  "cancelPass": "Cancel code",
+  "deliveriesTitle": "Deliveries",
+  "ruleAsk": "Ask me each time",
+  "ruleLeaveAtGate": "Leave at the gate",
+  "ruleAllowIn": "Let them in",
+  "dailyHelpTitle": "Daily help",
+  "addDailyHelp": "Add daily help",
+  "noDailyHelp": "No daily help added.",
+  "serviceMaid": "Maid",
+  "serviceCook": "Cook",
+  "serviceDriver": "Driver",
+  "serviceNanny": "Nanny",
+  "serviceCarCleaner": "Car cleaner",
+  "serviceOther": "Other",
+  "staffCode": "Entry code {code}",
+  "@staffCode": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "staffAddedHelp": "{name}'s entry code is {code}. They tell the guard this code every day.",
+  "@staffAddedHelp": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "attendanceTitle": "Attendance",
+  "noAttendance": "No entries yet.",
+  "inAt": "In {time}",
+  "@inAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "outAt": "Out {time}",
+  "@outAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "parcelCollectedAt": "Collected {time}",
+  "@parcelCollectedAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "adminDailyHelp": "Daily help",
+  "colName": "Name",
+  "colService": "Work",
+  "colPhone": "Mobile",
+  "colVerification": "Police verification",
+  "noStaff": "No daily help registered yet.",
+  "guardVehicle": "Vehicle",
+  "raiseAlarm": "Raise alarm",
+  "alertKindSos": "SOS",
+  "alertKindMedical": "Medical",
+  "alertKindFire": "Fire",
+  "alertKindSecurity": "Security",
+  "alarmNote": "What is happening? (optional)",
+  "sendAlarm": "Send alarm",
+  "alertFrom": "{kind} from {flat}",
+  "@alertFrom": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      },
+      "flat": {
+        "type": "String"
+      }
+    }
+  },
+  "alertSocietyWide": "{kind} alarm for the whole society",
+  "@alertSocietyWide": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "acknowledge": "On my way",
+  "resolve": "Resolved",
+  "alertAcknowledged": "A guard is on the way.",
+  "alertSent": "Guards and the committee have been alerted.",
+  "cancelAlert": "Cancel (false alarm)",
+  "chooseGate": "Choose gate",
+  "gateRefusedClosed": "{gate} is closed.",
+  "@gateRefusedClosed": {
+    "placeholders": {
+      "gate": {
+        "type": "String"
+      }
+    }
+  },
+  "gateRefusedKind": "{gate} does not take {kind}. Send them to another gate.",
+  "@gateRefusedKind": {
+    "placeholders": {
+      "gate": {
+        "type": "String"
+      },
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "gateRefusedVehicles": "{gate} does not take vehicles.",
+  "@gateRefusedVehicles": {
+    "placeholders": {
+      "gate": {
+        "type": "String"
+      }
+    }
+  },
+  "vehicleResident": "Resident vehicle · {flat}",
+  "@vehicleResident": {
+    "placeholders": {
+      "flat": {
+        "type": "String"
+      }
+    }
+  },
+  "vehicleUnknown": "Not a registered resident vehicle",
+  "vehicleIn": "In",
+  "vehicleOut": "Out",
+  "vehicleLoggedIn": "{number} logged in.",
+  "@vehicleLoggedIn": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "vehicleLoggedOut": "{number} logged out.",
+  "@vehicleLoggedOut": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "logAsVisitor": "Log as visitor",
+  "sosTitle": "Send an alert",
+  "sosHelp": "Guards and the committee are alerted at once. Your emergency contacts get an SMS.",
+  "emergencyContacts": "Emergency contacts",
+  "addContact": "Add contact",
+  "noContacts": "No emergency contacts. They get an SMS when you send an SOS.",
+  "adminGates": "Gates",
+  "addGate": "Add gate",
+  "gateName": "Gate name",
+  "gateTakes": "Lets in",
+  "gateVehicles": "Vehicles allowed",
+  "gateOpen": "Open",
+  "retentionTitle": "Privacy and retention",
+  "retentionVisits": "Keep visitor records for",
+  "retentionPhotos": "Keep visitor photos for",
+  "daysCount": "{count} days",
+  "@daysCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "retentionHelp": "Older records and photos are deleted automatically every night.",
+  "gateKindMain": "Main",
+  "gateKindPedestrian": "Pedestrian",
+  "gateKindService": "Service",
+  "gateKindVehicle": "Vehicle"
 }

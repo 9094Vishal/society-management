@@ -30,6 +30,16 @@ const supabaseShim = `
     $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
   grant usage on schema auth to anon, authenticated, service_role;
   grant execute on function auth.uid() to anon, authenticated, service_role;
+  -- Supabase Storage, reduced to what the policies use.
+  create schema storage;
+  create table storage.buckets (id text primary key, name text, public boolean, file_size_limit bigint, allowed_mime_types text[]);
+  create table storage.objects (id uuid primary key default gen_random_uuid(), bucket_id text references storage.buckets,
+                                name text not null, owner uuid default auth.uid());
+  alter table storage.objects enable row level security;
+  create function storage.foldername(name text) returns text[] language sql immutable as
+    $$ select (string_to_array(name, '/'))[1:array_length(string_to_array(name, '/'), 1) - 1] $$;
+  grant usage on schema storage to anon, authenticated, service_role;
+  grant all on storage.objects to authenticated, service_role;
   -- Supabase grants every new function to these roles; mirror it so tests catch functions left open.
   alter default privileges in schema public grant execute on functions to anon, authenticated, service_role;
 `;
@@ -354,9 +364,10 @@ test('an invited owner claims their flat on first login', async () => {
   await as(s1ids.meera, async () => {
     assert.deepEqual(await rows('select society_name, unit_label, role from my_memberships'),
       [{ society_name: 'Sunrise Heights', unit_label: 'A-101', role: 'owner' }]);
-    // As a resident she sees her society's flats but not the invite list.
+    // As a resident she sees her society's flats, and invites only for her own flat.
     assert.equal((await rows('select id from units where society_id = $1', [newSociety])).length, 3);
-    assert.equal((await rows('select id from member_invites')).length, 0);
+    assert.deepEqual((await rows('select role, status from member_invites order by role')),
+      [{ role: 'owner', status: 'claimed' }, { role: 'tenant', status: 'pending' }]);
   });
   assert.equal(await commitAs(s1ids.meera, async () => (await rows('select claim_invites() as n'))[0].n), 0);
 });
@@ -390,5 +401,606 @@ test('logged-out visitors cannot call any app function', async () => {
     } finally {
       await db.query('rollback');
     }
+  }
+});
+
+// ---------------------------------------------------------------------------
+// Sprint 2
+// ---------------------------------------------------------------------------
+test('a row cannot pair a flat from one society with a different society id', () =>
+  as(ids.asha, async () => {
+    // Asha lives in 101 (society 1). Tickets are already safe (the policy checks membership).
+    await db.query('savepoint s0');
+    await assert.rejects(
+      db.query(`insert into tickets (society_id, unit_id, category, description) values ($1, $2, 'Plumbing', 'Leak')`, [ids.s2, ids.u101]),
+      /row-level security|foreign key/,
+    );
+    await db.query('rollback to savepoint s0');
+    // A guest pass for 101 filed under society 2 would show up at society 2's gate.
+    await db.query('savepoint s');
+    await assert.rejects(
+      db.query(`insert into visitor_passes (society_id, unit_id, guest_name, valid_until) values ($1, $2, 'X', now() + interval '1 day')`, [ids.s2, ids.u101]),
+      /row-level security|foreign key/,
+    );
+    await db.query('rollback to savepoint s');
+  }));
+
+const s2ids = {
+  tara: '70000000-0000-0000-0000-000000000001', // becomes tenant of 101
+  dev: '70000000-0000-0000-0000-000000000002', // family of 101, needs committee approval
+};
+const one = async (sql, params) => (await rows(sql, params))[0];
+
+test('an owner adds a tenant; nobody else can add people to that flat', async () => {
+  await db.query(`insert into auth.users (id, phone) values ($1, '919811100001'), ($2, '919811100002')`, [s2ids.tara, s2ids.dev]);
+  const inv = await commitAs(ids.asha, () =>
+    one(`select * from invite_member($1, '+919811100001', 'Tara Kulkarni', 'tenant')`, [ids.u101]));
+  assert.equal(inv.status, 'pending');
+  // Asking again returns the same invite.
+  assert.equal((await commitAs(ids.asha, () => one(`select id from invite_member($1, '+919811100001', 'Tara', 'tenant')`, [ids.u101]))).id, inv.id);
+
+  for (const [user, sql, why] of [
+    [ids.asha, `select invite_member('${ids.u101}', '+919811100009', 'X', 'owner')`, /cannot add a owner/],
+    [ids.ravi, `select invite_member('${ids.u101}', '+919811100009', 'X', 'family')`, /cannot add a family/],
+    [ids.guard, `select invite_member('${ids.u101}', '+919811100009', 'X', 'family')`, /cannot add a family/],
+    [ids.asha, `select invite_member('${ids.u101}', '12345', 'X', 'family')`, /not a valid Indian mobile/],
+  ]) {
+    await as(user, () => assert.rejects(db.query(sql), why));
+  }
+});
+
+test('the tenant joins, can add family but not another tenant, and cannot remove the owner', async () => {
+  assert.equal(await commitAs(s2ids.tara, async () => (await one('select claim_invites() as n')).n), 1);
+  await as(s2ids.tara, async () => {
+    assert.equal((await one('select full_name from profiles where id = auth.uid()')).full_name, 'Tara Kulkarni');
+    const people = await rows('select kind, role, full_name, is_me, can_remove from unit_people($1) order by role', [ids.u101]);
+    assert.deepEqual(people.map((p) => [p.role, p.is_me, p.can_remove]), [['owner', false, false], ['tenant', true, true]]);
+    await db.query('savepoint s');
+    await assert.rejects(db.query(`select invite_member($1, '+919811100008', 'X', 'tenant')`, [ids.u101]), /cannot add a tenant/);
+    await db.query('rollback to savepoint s');
+    const asha = await one(`select id from memberships where unit_id = $1 and role = 'owner'`, [ids.u101]);
+    await assert.rejects(db.query('select remove_member($1)', [asha.id]), /not yours to remove/);
+  });
+});
+
+test('with committee approval on, people residents add wait until the committee approves', async () => {
+  await commitAs(ids.mgr, () => db.query('update societies set require_member_approval = true where id = $1', [ids.s1]));
+  const inv = await commitAs(ids.asha, () => one(`select * from invite_member($1, '+919811100002', 'Dev', 'family')`, [ids.u101]));
+  assert.equal(inv.status, 'awaiting_approval');
+
+  // Dev logs in before approval: nothing to claim yet.
+  assert.equal(await commitAs(s2ids.dev, async () => (await one('select claim_invites() as n')).n), 0);
+
+  await as(ids.mgr, async () => {
+    assert.deepEqual(await rows('select unit_label, full_name, role from invites_awaiting_approval'),
+      [{ unit_label: '101', full_name: 'Dev', role: 'family' }]);
+  });
+  await as(ids.asha, () => assert.rejects(db.query('select review_invite($1, true)', [inv.id]), /not your society/));
+  await commitAs(ids.mgr, () => db.query('select review_invite($1, true)', [inv.id]));
+  assert.equal(await commitAs(s2ids.dev, async () => (await one('select claim_invites() as n')).n), 1);
+
+  // Managers adding people skip the approval step.
+  const direct = await commitAs(ids.mgr, () => one(`select status from invite_member($1, '+919811100007', 'Ira', 'family')`, [ids.u102]));
+  assert.equal(direct.status, 'pending');
+  await commitAs(ids.mgr, () => db.query('update societies set require_member_approval = false where id = $1', [ids.s1]));
+});
+
+test('the owner removes the tenant, who then loses access', async () => {
+  const tara = await as(ids.asha, () => one(`select id from memberships where unit_id = $1 and role = 'tenant'`, [ids.u101]));
+  await commitAs(ids.asha, () => db.query('select remove_member($1)', [tara.id]));
+  await as(s2ids.tara, async () => {
+    assert.equal((await rows('select id from my_memberships')).length, 0);
+    assert.equal((await rows('select id from invoices')).length, 0);
+  });
+});
+
+test('vehicles: the flat manages them, guards can read them, other flats and societies cannot', async () => {
+  await commitAs(ids.asha, () =>
+    db.query(`insert into vehicles (society_id, unit_id, number, kind, make_model) values ($1, $2, 'MH12AB1234', 'car', 'Maruti Swift')`, [ids.s1, ids.u101]));
+  await as(ids.asha, async () => {
+    for (const bad of ['mh12ab1234', 'MH 12 AB 1234', 'HELLO']) {
+      await db.query('savepoint s');
+      await assert.rejects(
+        db.query(`insert into vehicles (society_id, unit_id, number) values ($1, $2, $3)`, [ids.s1, ids.u101, bad]), /check constraint/, bad);
+      await db.query('rollback to savepoint s');
+    }
+    await db.query(`insert into vehicles (society_id, unit_id, number, kind) values ($1, $2, '22BH1234AA', 'two_wheeler')`, [ids.s1, ids.u101]);
+    await db.query('savepoint s');
+    await assert.rejects(db.query(`insert into vehicles (society_id, unit_id, number) values ($1, $2, 'MH12AB1234')`, [ids.s1, ids.u101]), /duplicate key/);
+    await db.query('rollback to savepoint s');
+    await assert.rejects(db.query(`insert into vehicles (society_id, unit_id, number) values ($1, $2, 'GJ01CD5678')`, [ids.s2, ids.u101]), /row-level security|foreign key/);
+  });
+  await as(ids.guard, async () => assert.deepEqual((await rows('select number from vehicles')).map((r) => r.number), ['MH12AB1234']));
+  await as(ids.ravi, async () => assert.equal((await rows('select id from vehicles')).length, 0));
+  await as(ids.zoya, async () => assert.equal((await rows('select id from vehicles')).length, 0));
+  await as(ids.guard, () => assert.rejects(
+    db.query(`insert into vehicles (society_id, unit_id, number) values ($1, $2, 'MH14XY0001')`, [ids.s1, ids.u101]), /row-level security/));
+});
+
+test('directory: nobody is listed until they choose, and phone numbers are a separate choice', async () => {
+  await db.query(`insert into profiles (id, full_name, phone) values ($1, 'Asha Patil', '+919800000101'), ($2, 'Ravi Shah', '+919800000102')
+                  on conflict (id) do update set full_name = excluded.full_name, phone = excluded.phone`, [ids.asha, ids.ravi]);
+  await as(ids.asha, async () => assert.equal((await rows('select * from society_directory($1)', [ids.s1])).length, 0));
+
+  const mine = async (user) => (await as(user, () => one(`select id from memberships where user_id = auth.uid() and unit_id is not null`))).id;
+  const ashaM = await mine(ids.asha);
+  const raviM = await mine(ids.ravi);
+  await commitAs(ids.asha, () => db.query('select set_directory_visibility($1, true, false)', [ashaM]));
+  await commitAs(ids.ravi, () => db.query('select set_directory_visibility($1, true, true)', [raviM]));
+
+  await as(ids.asha, async () => {
+    assert.deepEqual(await rows('select full_name, unit_label, phone from society_directory($1)', [ids.s1]), [
+      { full_name: 'Asha Patil', unit_label: '101', phone: null },
+      { full_name: 'Ravi Shah', unit_label: '102', phone: '+919800000102' },
+    ]);
+    // Asha cannot change Ravi's setting.
+    await assert.rejects(db.query('select set_directory_visibility($1, false, false)', [raviM]), /membership not found/);
+  });
+  // Phone without being listed is stored as hidden.
+  await commitAs(ids.ravi, () => db.query('select set_directory_visibility($1, false, true)', [raviM]));
+  await as(ids.asha, async () => assert.deepEqual((await rows('select full_name from society_directory($1)', [ids.s1])).map((r) => r.full_name), ['Asha Patil']));
+
+  await as(ids.guard, () => assert.rejects(db.query('select * from society_directory($1)', [ids.s1]), /only residents/));
+  await as(ids.zoya, () => assert.rejects(db.query('select * from society_directory($1)', [ids.s1]), /only residents/));
+});
+
+test('invite SMS: each invite is sent once, reminders are rate-limited, and only managers can send', async () => {
+  const link = 'https://aangan.example/get';
+  const first = await commitAs(ids.mgr, () => rows('select * from invites_to_send($1, $2)', [ids.s1, link]));
+  // Ira (pending, never sent) is the only one; Tara's and Dev's invites were claimed.
+  assert.equal(first.length, 1);
+  assert.equal(first[0].phone, '+919811100007');
+  assert.equal(first[0].message, `Dear Ira, Green Meadows CHS has added you to Aangan for flat 102. Download the app and log in with this mobile number: ${link}`);
+
+  // Nothing new to send; a reminder inside 24 hours is held back.
+  assert.equal((await commitAs(ids.mgr, () => rows('select * from invites_to_send($1, $2)', [ids.s1, link]))).length, 0);
+  assert.equal((await commitAs(ids.mgr, () => rows('select * from invites_to_send($1, $2, $3)', [ids.s1, link, [first[0].invite_id]]))).length, 0);
+  await db.query(`update member_invites set sent_at = now() - interval '25 hours' where id = $1`, [first[0].invite_id]);
+  assert.equal((await commitAs(ids.mgr, () => rows('select * from invites_to_send($1, $2, $3)', [ids.s1, link, [first[0].invite_id]]))).length, 1);
+
+  await as(ids.mgr, async () => {
+    const r = await one('select unsent_invites::int, pending_invites::int from unit_roster where id = $1', [ids.u102]);
+    assert.deepEqual(r, { unsent_invites: 0, pending_invites: 1 });
+  });
+  await as(ids.asha, () => assert.rejects(db.query('select * from invites_to_send($1, $2)', [ids.s1, link]), /only the committee/));
+  await as(ids.mgr, () => assert.rejects(db.query(`select record_invite_send_error($1, 'x')`, [first[0].invite_id]), /permission denied/));
+});
+
+// ---------------------------------------------------------------------------
+// Sprint 3: gate visits, push tokens, visitor photos
+// ---------------------------------------------------------------------------
+const s3 = { guard2: '80000000-0000-0000-0000-000000000001', gate2: '80000000-0000-0000-0000-0000000000g2'.replace('g2', '02') };
+
+async function logVisit(name = 'Courier', extra = {}) {
+  return commitAs(ids.guard, () => one(
+    `insert into visits (society_id, unit_id, gate_id, visitor_name, purpose, kind) values ($1, $2, $3, $4, $5, $6) returning *`,
+    [ids.s1, extra.unit ?? ids.u101, extra.gate ?? ids.gate, name, extra.purpose ?? 'Parcel', extra.kind ?? 'delivery']));
+}
+
+test('a guard logs visits only as pending, only at their own society\'s gates, and cannot edit them directly', async () => {
+  await db.query(`insert into auth.users (id) values ($1)`, [s3.guard2]);
+  await db.query(`insert into memberships (society_id, user_id, role, status) values ($1, $2, 'guard', 'active')`, [ids.s2, s3.guard2]);
+  await db.query(`insert into gates (id, society_id, name) values ($1, $2, 'Sabarmati main')`, [s3.gate2, ids.s2]);
+
+  const v = await logVisit();
+  assert.equal(v.status, 'pending');
+  assert.equal(v.logged_by, ids.guard);
+
+  await as(ids.guard, async () => {
+    for (const [sql, params, why] of [
+      [`insert into visits (society_id, unit_id, gate_id, visitor_name) values ($1, $2, $3, 'X')`, [ids.s1, ids.u101, s3.gate2], /foreign key|gate not found/],
+      [`insert into visits (society_id, unit_id, visitor_name) values ($1, $2, 'X')`, [ids.s2, ids.u201], /row-level security/],
+    ]) {
+      await db.query('savepoint s');
+      await assert.rejects(db.query(sql, params), why, sql);
+      await db.query('rollback to savepoint s');
+    }
+    assert.equal((await db.query(`update visits set status = 'approved' where id = $1`, [v.id])).rowCount, 0);
+    // Claiming a visit is already approved is ignored: it starts as waiting.
+    const forced = await one(`insert into visits (society_id, unit_id, visitor_name, status, decision_channel)
+                              values ($1, $2, 'X', 'approved', 'app') returning status, decision_channel`, [ids.s1, ids.u101]);
+    assert.deepEqual(forced, { status: 'pending', decision_channel: null });
+  });
+});
+
+test('resident approves in the app, then the guard lets the visitor in and out', async () => {
+  const v = await logVisit('Swiggy');
+  const decided = await commitAs(ids.asha, () => one(`select * from decide_visit($1, 'approved')`, [v.id]));
+  assert.equal(decided.decision_channel, 'app');
+
+  // Cannot skip steps.
+  await as(ids.guard, () => assert.rejects(db.query(`select guard_visit_action($1, 'exit')`, [v.id]), /cannot exit a visit that is approved/));
+  const inside = await commitAs(ids.guard, () => one(`select * from guard_visit_action($1, 'let_in')`, [v.id]));
+  assert.equal(inside.status, 'inside');
+  assert.ok(inside.entered_at);
+  const out = await commitAs(ids.guard, () => one(`select * from guard_visit_action($1, 'exit')`, [v.id]));
+  assert.equal(out.status, 'exited');
+  assert.ok(out.exited_at);
+
+  // Another society's guard, and residents, cannot act at this gate.
+  for (const user of [s3.guard2, ids.asha]) {
+    await as(user, () => assert.rejects(db.query(`select guard_visit_action($1, 'exit')`, [v.id]), /not found at your gate/));
+  }
+  await as(ids.guard, () => assert.rejects(db.query(`select guard_visit_action($1, 'teleport')`, [v.id]), /unknown action/));
+});
+
+test('when the resident answers by phone, the guard records it, and it says so', async () => {
+  const v = await logVisit('Plumber', { purpose: 'Repair', kind: 'service' });
+  const r = await commitAs(ids.guard, () => one(`select * from guard_visit_action($1, 'approved_by_call')`, [v.id]));
+  assert.deepEqual([r.status, r.decided_by, r.decision_channel], ['approved', ids.guard, 'guard_call']);
+  // Too late for the resident to change it in the app.
+  await as(ids.asha, () => assert.rejects(db.query(`select decide_visit($1, 'denied')`, [v.id]), /already decided/));
+
+  const gone = await logVisit('Salesman', { purpose: 'Sales', kind: 'guest' });
+  assert.equal((await commitAs(ids.guard, () => one(`select status from guard_visit_action($1, 'cancel')`, [gone.id]))).status, 'expired');
+});
+
+test('push tokens: each person sees only their own, and a shared device moves to its latest user', async () => {
+  await commitAs(ids.asha, () => db.query(`select register_push_token('tok-asha-phone', 'android')`));
+  await commitAs(ids.ravi, () => db.query(`select register_push_token('tok-shared-tablet', 'android')`));
+  await as(ids.asha, async () => assert.deepEqual((await rows('select token from push_tokens')).map((r) => r.token), ['tok-asha-phone']));
+  await commitAs(ids.asha, () => db.query(`select register_push_token('tok-shared-tablet', 'android')`));
+  await as(ids.ravi, async () => assert.equal((await rows('select token from push_tokens')).length, 0));
+  await as(ids.asha, () => assert.rejects(db.query(`insert into push_tokens (token, user_id, platform) values ('x', $1, 'ios')`, [ids.asha]), /row-level security/));
+});
+
+test('notification targets are the flat\'s current residents with their devices, for the service role only', async () => {
+  const v = await logVisit('Amazon');
+  await db.query('begin');
+  try {
+    await db.query('set local role service_role');
+    const targets = await rows('select user_id, tokens from visit_notification_targets($1) order by user_id', [v.id]);
+    // Asha (owner) and Dev (family) live in 101; Tara was removed; Ravi lives in 102.
+    assert.deepEqual(targets.map((t) => t.user_id).sort(), [ids.asha, s2ids.dev].sort());
+    assert.deepEqual(targets.find((t) => t.user_id === ids.asha).tokens.sort(), ['tok-asha-phone', 'tok-shared-tablet']);
+  } finally {
+    await db.query('rollback');
+  }
+  await as(ids.guard, () => assert.rejects(db.query('select * from visit_notification_targets($1)', [v.id]), /permission denied/));
+});
+
+test('visitor photos: guards upload to their own society; the visited flat can see its photo, neighbours cannot', async () => {
+  const v = await logVisit('Photo visitor');
+  const path = `${ids.s1}/${v.id}.jpg`;
+  await commitAs(ids.guard, () => db.query(`insert into storage.objects (bucket_id, name) values ('visitor-photos', $1)`, [path]));
+  await db.query('update visits set photo_path = $1 where id = $2', [path, v.id]);
+
+  await as(ids.guard, async () => {
+    for (const bad of [`${ids.s2}/x.jpg`, 'not-a-uuid/x.jpg', 'x.jpg']) {
+      await db.query('savepoint s');
+      await assert.rejects(db.query(`insert into storage.objects (bucket_id, name) values ('visitor-photos', $1)`, [bad]), /row-level security/, bad);
+      await db.query('rollback to savepoint s');
+    }
+  });
+  const sees = (user) => as(user, async () => (await rows(`select name from storage.objects where bucket_id = 'visitor-photos'`)).length);
+  assert.equal(await sees(ids.asha), 1);
+  assert.equal(await sees(ids.mgr), 1);
+  assert.equal(await sees(ids.ravi), 0);
+  assert.equal(await sees(s3.guard2), 0);
+  await as(ids.asha, () => assert.rejects(
+    db.query(`insert into storage.objects (bucket_id, name) values ('visitor-photos', $1)`, [`${ids.s1}/fake.jpg`]), /row-level security/));
+});
+
+// ---------------------------------------------------------------------------
+// Sprint 4: passes, offline replay, delivery rules, parcels, daily help
+// ---------------------------------------------------------------------------
+const hours = (h) => new Date(Date.now() + h * 3600_000).toISOString();
+let s4 = {};
+
+test('residents create passes for their own flat only, within sensible limits', async () => {
+  const pass = await commitAs(ids.asha, () => one(
+    `select * from create_pass($1, 'Kavita', '+919800000055', 'guest', now(), now() + interval '1 day', 1)`, [ids.u101]));
+  assert.match(pass.code, /^[0-9]{6}$/);
+  s4.pass = pass;
+
+  for (const [user, args, why] of [
+    [ids.ravi, `'${ids.u101}', 'X', null, 'guest', now(), now() + interval '1 day', 1`, /your own flat/],
+    [ids.asha, `'${ids.u101}', 'X', null, 'guest', now(), now() + interval '100 days', null`, /at most 90 days/],
+    [ids.asha, `'${ids.u101}', 'X', null, 'guest', now() - interval '2 days', now() - interval '1 day', 1`, /in the future/],
+    [ids.asha, `'${ids.u101}', 'X', '12345', 'guest', now(), now() + interval '1 day', 1`, /not a valid Indian mobile/],
+    [ids.asha, `'${ids.u101}', 'X', null, 'guest', now(), now() + interval '1 day', 0`, /between 1 and 1000/],
+  ]) {
+    await as(user, () => assert.rejects(db.query(`select create_pass(${args})`), why));
+  }
+  // Direct inserts are no longer allowed (codes must be unique).
+  await as(ids.asha, () => assert.rejects(
+    db.query(`insert into visitor_passes (society_id, unit_id, guest_name, valid_until) values ($1, $2, 'X', now() + interval '1 day')`, [ids.s1, ids.u101]),
+    /row-level security/));
+  await as(ids.ravi, async () => assert.equal((await rows('select id from visitor_passes where id = $1', [pass.id])).length, 0));
+  await as(ids.guard, async () => assert.equal((await rows('select id from visitor_passes where id = $1', [pass.id])).length, 1));
+});
+
+test('guard accepts a code once; a retry from the device returns the same entry', async () => {
+  const c1 = '90000000-0000-0000-0000-000000000001';
+  const v = await commitAs(ids.guard, () => one(`select * from use_pass($1, $2, $3)`, [ids.s1, s4.pass.code, c1]));
+  assert.deepEqual([v.status, v.decision_channel, v.unit_id, v.visitor_name, v.over_limit], ['inside', 'pre_approved', ids.u101, 'Kavita', false]);
+
+  const again = await commitAs(ids.guard, () => one(`select * from use_pass($1, $2, $3)`, [ids.s1, s4.pass.code, c1]));
+  assert.equal(again.id, v.id);
+  await as(ids.guard, async () => assert.equal((await one('select uses from visitor_passes where id = $1', [s4.pass.id])).uses, 1));
+
+  await as(ids.guard, () => assert.rejects(
+    db.query(`select use_pass($1, $2, gen_random_uuid())`, [ids.s1, s4.pass.code]), /already been used/));
+  await as(ids.guard, () => assert.rejects(db.query(`select use_pass($1, '000000', gen_random_uuid())`, [ids.s1]), /not valid now/));
+  await as(s3.guard2, () => assert.rejects(
+    db.query(`select use_pass($1, $2, gen_random_uuid())`, [ids.s1, s4.pass.code]), /only guards of this society/));
+});
+
+test('offline entries sync with the time they happened, even past the use limit or a later cancellation', async () => {
+  const pass = await commitAs(ids.asha, () => one(
+    `select * from create_pass($1, 'Uncle', null, 'guest', now() - interval '1 minute', now() + interval '1 day', 1)`, [ids.u101]));
+  // Two gates were offline and both let Uncle in.
+  const a = await commitAs(ids.guard, () => one(`select * from use_pass($1, $2, gen_random_uuid(), $3, true)`, [ids.s1, pass.code, hours(0)]));
+  const b = await commitAs(ids.guard, () => one(`select * from use_pass($1, $2, gen_random_uuid(), $3, true)`, [ids.s1, pass.code, hours(0)]));
+  assert.deepEqual([a.over_limit, b.over_limit], [false, true]);
+
+  // Cancelled now, but the offline entry happened before that.
+  const p2 = await commitAs(ids.asha, () => one(
+    `select * from create_pass($1, 'Cousin', null, 'guest', now() - interval '3 hours', now() + interval '1 day', null)`, [ids.u101]));
+  await commitAs(ids.asha, () => db.query('select revoke_pass($1)', [p2.id]));
+  const early = await commitAs(ids.guard, () => one(`select * from use_pass($1, $2, gen_random_uuid(), $3, true)`, [ids.s1, p2.code, hours(-1)]));
+  assert.equal(early.status, 'inside');
+  await as(ids.guard, () => assert.rejects(db.query(`select use_pass($1, $2, gen_random_uuid())`, [ids.s1, p2.code]), /not valid now/));
+  await as(ids.guard, () => assert.rejects(
+    db.query(`select use_pass($1, $2, gen_random_uuid(), $3, true)`, [ids.s1, p2.code, hours(-48)]), /out of range/));
+  await as(ids.ravi, () => assert.rejects(db.query('select revoke_pass($1)', [pass.id]), /not found/));
+});
+
+test('delivery rules answer for the flat; guards cannot set the outcome themselves', async () => {
+  await as(ids.ravi, () => assert.rejects(db.query(`select set_delivery_rule($1, 'allow_in')`, [ids.u101]), /owner or tenant/));
+  await as(s2ids.dev, () => assert.rejects(db.query(`select set_delivery_rule($1, 'allow_in')`, [ids.u101]), /owner or tenant/));
+  await commitAs(ids.asha, () => db.query(`select set_delivery_rule($1, 'leave_at_gate')`, [ids.u101]));
+
+  const parcel = await commitAs(ids.guard, () => one(
+    `insert into visits (society_id, unit_id, visitor_name, kind) values ($1, $2, 'Amazon', 'delivery') returning *`, [ids.s1, ids.u101]));
+  assert.deepEqual([parcel.status, parcel.decision_channel], ['left_at_gate', 'household_rule']);
+  const guest = await commitAs(ids.guard, () => one(
+    `insert into visits (society_id, unit_id, visitor_name, kind) values ($1, $2, 'Friend', 'guest') returning *`, [ids.s1, ids.u101]));
+  assert.equal(guest.status, 'pending');
+  s4.parcel = parcel;
+
+  await as(ids.guard, () => assert.rejects(
+    db.query(`insert into visits (society_id, unit_id, visitor_name, kind, collected_at) values ($1, $2, 'X', 'delivery', now())`, [ids.s1, ids.u101]),
+    /row-level security/));
+  await commitAs(ids.asha, () => db.query(`select set_delivery_rule($1, 'ask')`, [ids.u101]));
+});
+
+test('parcels are handed over once; guard actions can be retried safely', async () => {
+  const first = await commitAs(ids.guard, () => one(`select * from guard_visit_action($1, 'parcel_collected')`, [s4.parcel.id]));
+  assert.ok(first.collected_at);
+  const again = await commitAs(ids.guard, () => one(`select * from guard_visit_action($1, 'parcel_collected')`, [s4.parcel.id]));
+  assert.equal(String(again.collected_at), String(first.collected_at));
+
+  const v = await logVisit('Retry test');
+  await commitAs(ids.guard, () => db.query(`select guard_visit_action($1, 'approved_by_call')`, [v.id]));
+  await commitAs(ids.guard, () => db.query(`select guard_visit_action($1, 'let_in')`, [v.id]));
+  const retried = await commitAs(ids.guard, () => one(`select * from guard_visit_action($1, 'let_in')`, [v.id]));
+  assert.equal(retried.status, 'inside');
+  await as(ids.guard, () => assert.rejects(db.query(`select guard_visit_action($1, 'parcel_collected')`, [v.id]), /only parcels/));
+});
+
+test('daily help: one record and code per person across flats; the committee verifies', async () => {
+  const sunita = await commitAs(ids.asha, () => one(`select * from add_daily_help($1, 'Sunita', '+919900000001', 'maid')`, [ids.u101]));
+  assert.match(sunita.entry_code, /^[0-9]{6}$/);
+  assert.notEqual(sunita.entry_code, s4.pass.code);
+  const same = await commitAs(ids.ravi, () => one(`select * from add_daily_help($1, 'Sunita Bai', '+919900000001', 'cook')`, [ids.u102]));
+  assert.equal(same.id, sunita.id);
+  s4.sunita = sunita;
+
+  await as(ids.asha, () => assert.rejects(db.query(`select add_daily_help($1, 'X', null, 'maid')`, [ids.u102]), /your own flat/));
+  await as(ids.asha, () => assert.rejects(db.query(`select set_police_verification($1, 'verified')`, [sunita.id]), /not found in your society/));
+  await commitAs(ids.mgr, () => db.query(`select set_police_verification($1, 'verified')`, [sunita.id]));
+  await as(ids.asha, async () => assert.equal((await one('select police_verification from staff where id = $1', [sunita.id])).police_verification, 'verified'));
+  await as(ids.zoya, async () => assert.equal((await rows('select id from staff')).length, 0));
+});
+
+test('staff check in and out by code; employers see attendance, others do not', async () => {
+  const cin = '91000000-0000-0000-0000-000000000001';
+  const cout = '91000000-0000-0000-0000-000000000002';
+  const inV = await commitAs(ids.guard, () => one(`select * from staff_check($1, $2, 'in', $3)`, [ids.s1, s4.sunita.entry_code, cin]));
+  assert.deepEqual([inV.status, inV.kind, inV.staff_id, inV.unit_id], ['inside', 'daily_help', s4.sunita.id, null]);
+  const outV = await commitAs(ids.guard, () => one(`select * from staff_check($1, $2, 'out', $3)`, [ids.s1, s4.sunita.entry_code, cout]));
+  assert.equal(outV.id, inV.id);
+  assert.equal(outV.status, 'exited');
+  // Retried check-out: same visit, nothing new.
+  assert.equal((await commitAs(ids.guard, () => one(`select * from staff_check($1, $2, 'out', $3)`, [ids.s1, s4.sunita.entry_code, cout]))).id, inV.id);
+
+  for (const [user, n] of [[ids.asha, 1], [ids.ravi, 1], [s2ids.dev, 1], [ids.mgr, 1], [s3.guard2, 0], [ids.zoya, 0]]) {
+    await as(user, async () => assert.equal(
+      (await rows('select id from visits where staff_id = $1', [s4.sunita.id])).length, n, `user ${user}`));
+  }
+});
+
+test('the guard device can download live passes and staff for offline use; residents cannot', async () => {
+  const snap = await as(ids.guard, async () => (await one('select gate_offline_snapshot($1) as s', [ids.s1])).s);
+  assert.ok(snap.passes.every((p) => p.code && p.unit_label));
+  assert.ok(!snap.passes.some((p) => p.id === s4.pass.id), 'used-up passes are left out');
+  const sunita = snap.staff.find((s) => s.id === s4.sunita.id);
+  assert.deepEqual([sunita.code, sunita.police_verification, sunita.inside, sunita.units], [s4.sunita.entry_code, 'verified', false, ['101', '102']]);
+  await as(ids.asha, () => assert.rejects(db.query('select gate_offline_snapshot($1)', [ids.s1]), /only guards/));
+});
+
+test('staff photos: guards upload; employers see them; other societies do not', async () => {
+  const path = `${ids.s1}/${s4.sunita.id}.jpg`;
+  await commitAs(ids.guard, async () => {
+    await db.query(`insert into storage.objects (bucket_id, name) values ('staff-photos', $1)`, [path]);
+    await db.query('select set_staff_photo($1, $2)', [s4.sunita.id, path]);
+  });
+  await as(ids.guard, () => assert.rejects(db.query('select set_staff_photo($1, $2)', [s4.sunita.id, `${ids.s2}/x.jpg`]), /not found/));
+  const sees = (user) => as(user, async () => (await rows(`select id from storage.objects where bucket_id = 'staff-photos'`)).length);
+  assert.equal(await sees(ids.asha), 1);
+  assert.equal(await sees(ids.zoya), 0);
+  assert.equal(await sees(s3.guard2), 0);
+});
+
+test('when no flat employs them any more, their code stops working', async () => {
+  await commitAs(ids.asha, () => db.query('select remove_daily_help($1, $2)', [s4.sunita.id, ids.u101]));
+  await as(ids.guard, async () => assert.ok(
+    (await one(`select * from staff_check($1, $2, 'in', gen_random_uuid())`, [ids.s1, s4.sunita.entry_code])).id));
+  await commitAs(ids.ravi, () => db.query('select remove_daily_help($1, $2)', [s4.sunita.id, ids.u102]));
+  await as(ids.guard, () => assert.rejects(
+    db.query(`select staff_check($1, $2, 'in', gen_random_uuid())`, [ids.s1, s4.sunita.entry_code]), /not valid now/));
+});
+
+test('nobody outside a flat can cancel its invites, even ones created without an inviter', async () => {
+  const [inv] = await rows(`insert into member_invites (society_id, unit_id, phone, role, invited_by)
+                            values ($1, $2, '+919811100055', 'family', null) returning id`, [ids.s1, ids.u101]);
+  await as(ids.ravi, () => assert.rejects(db.query('select cancel_invite($1)', [inv.id]), /not yours to cancel/));
+  await commitAs(ids.asha, () => db.query('select cancel_invite($1)', [inv.id]));
+});
+
+// ---------------------------------------------------------------------------
+// Sprint 5: gate rules, vehicle logs, SOS and alarms, retention, SMS fallback
+// ---------------------------------------------------------------------------
+const s5 = {};
+
+test('gate rules: a service gate takes deliveries but not guests or vehicles; closed gates take nobody', async () => {
+  s5.service = (await commitAs(ids.mgr, () => one(
+    `insert into gates (society_id, name, kind, allowed_kinds, allows_vehicles)
+     values ($1, 'Service gate', 'service', '{delivery,service,daily_help}', false) returning id`, [ids.s1]))).id;
+  await as(ids.asha, () => assert.rejects(
+    db.query(`insert into gates (society_id, name) values ($1, 'My gate')`, [ids.s1]), /row-level security/));
+
+  const ins = (name, kind, vehicle = null) => db.query(
+    `insert into visits (society_id, unit_id, gate_id, visitor_name, kind, vehicle_number) values ($1, $2, $3, $4, $5, $6)`,
+    [ids.s1, ids.u102, s5.service, name, kind, vehicle]);
+  await as(ids.guard, async () => {
+    await ins('Courier', 'delivery');
+    for (const [kind, vehicle, why] of [['guest', null, /does not take guest visitors/], ['delivery', 'MH12CD3456', /does not take vehicles/]]) {
+      await db.query('savepoint s');
+      await assert.rejects(ins('X', kind, vehicle), why);
+      await db.query('rollback to savepoint s');
+    }
+  });
+  await commitAs(ids.mgr, () => db.query('update gates set active = false where id = $1', [s5.service]));
+  await as(ids.guard, () => assert.rejects(ins('Y', 'delivery'), /Service gate is closed/));
+  await commitAs(ids.mgr, () => db.query('update gates set active = true where id = $1', [s5.service]));
+});
+
+test('staff check-ins record the gate', async () => {
+  const rekha = await commitAs(ids.asha, () => one(`select * from add_daily_help($1, 'Rekha', '+919900000002', 'cook')`, [ids.u101]));
+  s5.rekha = rekha;
+  const v = await commitAs(ids.guard, () => one(
+    `select * from staff_check($1, $2, 'in', gen_random_uuid(), now(), $3)`, [ids.s1, rekha.entry_code, s5.service]));
+  assert.equal(v.gate_id, s5.service);
+});
+
+test('vehicle logs: resident vehicles are recognised; unknown ones are logged too; retries are safe', async () => {
+  const c = '92000000-0000-0000-0000-000000000001';
+  const mine = await commitAs(ids.guard, () => one(`select * from log_vehicle($1, 'MH12AB1234', 'in', $2, now(), $3)`, [ids.s1, c, ids.gate]));
+  assert.deepEqual([mine.unit_id, mine.direction, mine.gate_id], [ids.u101, 'in', ids.gate]);
+  assert.equal((await commitAs(ids.guard, () => one(`select * from log_vehicle($1, 'MH12AB1234', 'in', $2)`, [ids.s1, c]))).id, mine.id);
+  const stranger = await commitAs(ids.guard, () => one(`select * from log_vehicle($1, 'GJ01AB1234', 'in', gen_random_uuid())`, [ids.s1]));
+  assert.equal(stranger.unit_id, null);
+
+  await as(ids.guard, async () => {
+    await db.query('savepoint s');
+    await assert.rejects(db.query(`select log_vehicle($1, 'mh 12', 'in', gen_random_uuid())`, [ids.s1]), /check constraint/);
+    await db.query('rollback to savepoint s');
+    await assert.rejects(db.query(`select log_vehicle($1, 'MH12AB1234', 'out', gen_random_uuid(), now(), $2)`, [ids.s1, s5.service]), /does not take vehicles/);
+  });
+  await as(ids.asha, async () => assert.deepEqual((await rows('select number from vehicle_logs')).map((r) => r.number), ['MH12AB1234']));
+  await as(ids.ravi, async () => assert.equal((await rows('select id from vehicle_logs')).length, 0));
+  await as(ids.asha, () => assert.rejects(db.query(`select log_vehicle($1, 'MH12AB1234', 'in', gen_random_uuid())`, [ids.s1]), /only guards/));
+
+  const snap = await as(ids.guard, async () => (await one('select gate_offline_snapshot($1) as s', [ids.s1])).s);
+  assert.deepEqual(snap.gates.map((g) => g.name), ['Main gate', 'Service gate']);
+  assert.deepEqual(snap.gates[1].allowed_kinds, ['delivery', 'service', 'daily_help']);
+  assert.ok(snap.vehicles.some((v) => v.number === 'MH12AB1234' && v.unit_label === '101'));
+});
+
+test('SOS: the flat, guards and committee see it; neighbours and other societies do not', async () => {
+  const a = await commitAs(ids.asha, () => one(`select * from raise_sos($1, 'medical', 'Father fell')`, [ids.u101]));
+  s5.sos = a;
+  assert.equal((await commitAs(ids.asha, () => one(`select id from raise_sos($1, 'medical')`, [ids.u101]))).id, a.id, 'no duplicate alarm');
+  await as(ids.ravi, () => assert.rejects(db.query(`select raise_sos($1)`, [ids.u101]), /your own flat/));
+  for (const [user, n] of [[ids.asha, 1], [s2ids.dev, 1], [ids.guard, 1], [ids.mgr, 1], [ids.ravi, 0], [ids.zoya, 0], [s3.guard2, 0]]) {
+    await as(user, async () => assert.equal((await rows('select id from alerts where id = $1', [a.id])).length, n, `user ${user}`));
+  }
+
+  await as(ids.asha, () => assert.rejects(db.query('select acknowledge_alert($1)', [a.id]), /not found/));
+  const acked = await commitAs(ids.guard, () => one('select * from acknowledge_alert($1)', [a.id]));
+  assert.equal(acked.acknowledged_by, ids.guard);
+  await as(ids.ravi, () => assert.rejects(db.query('select resolve_alert($1)', [a.id]), /not found/));
+});
+
+test('guards raise society-wide alarms that every member sees', async () => {
+  const fire = await commitAs(ids.guard, () => one(`select * from raise_alarm($1, 'fire', 'Smoke in B wing', $2)`, [ids.s1, ids.gate]));
+  s5.fire = fire;
+  for (const [user, n] of [[ids.asha, 1], [ids.ravi, 1], [ids.mgr, 1], [ids.zoya, 0]]) {
+    await as(user, async () => assert.equal((await rows('select id from alerts where id = $1', [fire.id])).length, n));
+  }
+  await as(ids.asha, () => assert.rejects(db.query(`select raise_alarm($1, 'fire')`, [ids.s1]), /only guards and the committee/));
+});
+
+test('emergency contacts: at most three, private, and texted only for that person\'s SOS', async () => {
+  await commitAs(ids.asha, async () => {
+    for (const n of [1, 2, 3]) {
+      await db.query(`insert into emergency_contacts (full_name, phone) values ($1, $2)`, [`Contact ${n}`, `+91980000100${n}`]);
+    }
+  });
+  await as(ids.asha, () => assert.rejects(
+    db.query(`insert into emergency_contacts (full_name, phone) values ('Four', '+919800001004')`), /at most 3/));
+  await as(ids.ravi, async () => assert.equal((await rows('select id from emergency_contacts')).length, 0));
+
+  await db.query('begin');
+  try {
+    await db.query('set local role service_role');
+    const sos = await rows('select reason, phone from alert_notification_targets($1)', [s5.sos.id]);
+    assert.equal(sos.filter((r) => r.reason === 'contact').length, 3);
+    assert.ok(sos.some((r) => r.reason === 'responder'));
+    assert.ok(!sos.some((r) => r.reason === 'member'), 'a flat SOS does not go to every neighbour');
+    const fire = await rows('select reason from alert_notification_targets($1)', [s5.fire.id]);
+    assert.ok(fire.some((r) => r.reason === 'member'));
+    assert.ok(!fire.some((r) => r.reason === 'contact'));
+  } finally {
+    await db.query('rollback');
+  }
+  await as(ids.guard, () => assert.rejects(db.query('select * from alert_notification_targets($1)', [s5.sos.id]), /permission denied/));
+
+  // Whoever raised it can call it off.
+  const done = await commitAs(ids.asha, () => one('select * from resolve_alert($1)', [s5.sos.id]));
+  assert.ok(done.resolved_at);
+});
+
+test('retention is set per society, within limits, and returns photo files to delete', async () => {
+  await as(ids.mgr, () => assert.rejects(
+    db.query('update societies set photo_retention_days = 120 where id = $1', [ids.s1]), /check constraint/));
+  await commitAs(ids.mgr, () => db.query('update societies set photo_retention_days = 30 where id = $1', [ids.s1]));
+  await db.query('begin');
+  try {
+    await db.query(`insert into visits (society_id, unit_id, visitor_name, photo_path, created_at) values
+      ($1, $2, 'Forty days', 'a/forty.jpg', now() - interval '40 days'),
+      ($1, $2, 'Twenty days', 'a/twenty.jpg', now() - interval '20 days'),
+      ($1, $2, 'Two years', 'a/old.jpg', now() - interval '2 years'),
+      ($3, $4, 'Other society', 'b/forty.jpg', now() - interval '40 days')`, [ids.s1, ids.u101, ids.s2, ids.u201]);
+    await db.query('set local role service_role');
+    const files = (await rows('select bucket, path from purge_expired_gate_data()')).map((r) => r.path).sort();
+    assert.deepEqual(files, ['a/forty.jpg', 'a/old.jpg']);
+    await db.query('reset role');
+    const left = await rows(`select visitor_name, photo_path from visits where visitor_name in ('Forty days','Twenty days','Two years','Other society') order by visitor_name`);
+    assert.deepEqual(left, [
+      { visitor_name: 'Forty days', photo_path: null },
+      { visitor_name: 'Other society', photo_path: 'b/forty.jpg' }, // society 2 keeps photos 90 days
+      { visitor_name: 'Twenty days', photo_path: 'a/twenty.jpg' },
+    ]);
+  } finally {
+    await db.query('rollback');
+  }
+  await as(ids.mgr, () => assert.rejects(db.query('select * from purge_expired_gate_data()'), /permission denied/));
+});
+
+test('SMS fallback picks each unanswered request once, after 30 seconds', async () => {
+  await db.query('begin');
+  try {
+    const [old] = await rows(`insert into visits (society_id, unit_id, visitor_name, created_at) values ($1, $2, 'Waiting', now() - interval '40 seconds') returning id`, [ids.s1, ids.u101]);
+    await db.query(`insert into visits (society_id, unit_id, visitor_name, created_at) values ($1, $2, 'Just now', now() - interval '5 seconds')`, [ids.s1, ids.u101]);
+    await db.query(`insert into visits (society_id, unit_id, visitor_name, status, created_at) values ($1, $2, 'Answered', 'approved', now() - interval '40 seconds')`, [ids.s1, ids.u101]);
+    await db.query('set local role service_role');
+    const first = (await rows('select * from visits_needing_fallback() as id')).map((r) => r.id);
+    assert.deepEqual(first, [old.id]);
+    assert.equal((await rows('select * from visits_needing_fallback()')).length, 0);
+  } finally {
+    await db.query('rollback');
   }
 });

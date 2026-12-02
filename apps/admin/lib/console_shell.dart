@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'members/members_page.dart';
+import 'members/gates_page.dart';
+import 'members/staff_page.dart';
 
 /// Console frame: a side rail on wide screens, a bottom bar below 800 px
 /// (NFR-22: usable down to 360 px).
@@ -24,6 +26,8 @@ class _ConsoleShellState extends ConsumerState<ConsoleShell> {
       (Icons.dashboard_outlined, t.adminDashboard),
       (Icons.receipt_long_outlined, t.adminBilling),
       (Icons.people_outline, t.adminMembers),
+      (Icons.badge_outlined, t.adminDailyHelp),
+      (Icons.door_front_door_outlined, t.adminGates),
       (Icons.support_agent_outlined, t.adminHelpdesk),
       (Icons.campaign_outlined, t.adminNotices),
     ];
@@ -31,6 +35,8 @@ class _ConsoleShellState extends ConsumerState<ConsoleShell> {
     final body = switch (_section) {
       0 => const _Dashboard(),
       2 => MembersPage(societyId: widget.membership.societyId),
+      3 => StaffPage(societyId: widget.membership.societyId),
+      4 => GatesPage(societyId: widget.membership.societyId),
       _ => Center(child: Text('${sections[_section].$2}: not built yet')),
     };
     final canSwitch = (ref.watch(membershipsProvider).value ?? const [])

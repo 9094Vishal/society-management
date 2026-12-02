@@ -2,8 +2,9 @@ import 'package:aangan_core/aangan_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// Sample memberships for demo mode (no backend): one flat and one guard
-/// post, so switching can be tried.
+/// Sample memberships for demo mode (no backend): a flat and a guard post in
+/// the same society, so a visitor logged as the guard can be approved as
+/// the resident.
 const demoMemberships = [
   Membership(
     id: 'demo-resident',
@@ -16,9 +17,9 @@ const demoMemberships = [
   ),
   Membership(
     id: 'demo-guard',
-    societyId: 'demo-society-2',
-    societyName: 'Sabarmati Residency',
-    city: 'Ahmedabad',
+    societyId: 'demo-society',
+    societyName: 'Green Meadows',
+    city: 'Pune',
     role: MemberRole.guard,
   ),
 ];

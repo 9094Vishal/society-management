@@ -49,7 +49,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('membership-1')));
     await tester.pumpAndSettle();
-    expect(find.text('Sabarmati Residency · Guard'), findsOneWidget);
+    expect(find.text('Green Meadows · Guard'), findsOneWidget);
     expect(find.text('New visitor'), findsOneWidget);
 
     // Logging out forgets the choice.

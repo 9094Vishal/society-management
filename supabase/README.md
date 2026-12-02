@@ -10,3 +10,62 @@
 The test harness fakes the parts of Supabase the schema uses (`auth.uid()`,
 the `authenticated` role, the realtime publication). Anything else
 Supabase-specific needs checking on a real project too.
+
+## Edge Functions
+
+- `functions/send-invites`: sends invite SMS. The database function
+  `invites_to_send` decides who gets one, enforces one SMS per invite per 24
+  hours and three in total, and writes the message; this function only delivers.
+  It has **not been run yet** (no Deno on the dev machine). To try it:
+
+  ```sh
+  npx supabase functions deploy send-invites
+  npx supabase secrets set SMS_PROVIDER=console INVITE_LINK=https://example.com/get
+  ```
+
+  With `console`, messages appear in the function logs instead of being sent.
+  Switch to `SMS_PROVIDER=msg91` with `MSG91_AUTH_KEY` and `MSG91_TEMPLATE_ID`
+  once the DLT template (variables `name`, `society`, `flat`, `link`) is
+  approved, and check the request format against MSG91's current Flow API docs.
+  The template secret is now `MSG91_INVITE_TEMPLATE_ID`.
+
+- `functions/notify-visit`: the guard app calls it after logging a visitor.
+  Push (Firebase Cloud Messaging) to every device in the flat; SMS if none
+  got it. Needs `FCM_SERVICE_ACCOUNT` (the Firebase service-account JSON) and
+  `MSG91_VISIT_TEMPLATE_ID` (variables `visitor`, `purpose`, `flat`).
+  **Not run yet** either. Real-time approval in the app does not depend on it.
+
+Shared SMS code is in `functions/_shared/sms.ts`.
+
+- `functions/notify-alert`: SOS and alarms. Push on the "alarm" channel to
+  guards and committee (everyone, for a society-wide alarm); SMS to people
+  without a device and always to the raiser's emergency contacts. Needs
+  `MSG91_ALERT_TEMPLATE_ID` (variables `kind`, `place`, `society`).
+- `functions/jobs`: scheduled work, protected by the `CRON_SECRET` secret.
+  Deploy it with `--no-verify-jwt` (pg_cron has no user login), then schedule
+  it from the SQL editor (needs the `pg_cron` and `pg_net` extensions; keep
+  the secret in Vault rather than in the command):
+
+  ```sql
+  -- Every minute: SMS for visitor requests unanswered after 30 seconds (NFR-06).
+  select cron.schedule('visit-fallback', '* * * * *', $$
+    select net.http_post(
+      url := 'https://<project-ref>.supabase.co/functions/v1/jobs?job=fallback',
+      headers := jsonb_build_object('x-cron-secret',
+        (select decrypted_secret from vault.decrypted_secrets where name = 'cron_secret')))
+  $$);
+  -- Daily at 03:00 IST: delete expired records and the photo files.
+  select cron.schedule('retention', '30 21 * * *', $$
+    select net.http_post(
+      url := 'https://<project-ref>.supabase.co/functions/v1/jobs?job=retention',
+      headers := jsonb_build_object('x-cron-secret',
+        (select decrypted_secret from vault.decrypted_secrets where name = 'cron_secret')))
+  $$);
+  ```
+
+  This replaces the earlier `purge_expired_gate_data` schedule in the root
+  README: the function now returns photo paths for the job to delete, so it
+  must be called through `jobs`, not directly.
+
+Shared push code is in `functions/_shared/push.ts`. None of the functions
+has been run yet (no Deno on the dev machine).
