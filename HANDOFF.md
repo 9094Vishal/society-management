@@ -92,6 +92,13 @@ decisions; Claude proposed the MVP split on request.
   reminders (3 days before, 1 and 7 after, 09:00-20:00 IST only), real
   dashboard figures (collection, overdue, flats overdue), "overdue since" for
   residents. Dates now always show the year.
+- **Sprint 9 built early (3 Dec 2026):** notices to everyone, chosen blocks
+  or chosen roles (the database enforces who can see each), read receipts,
+  pinning; emergency broadcast (alarm push + SMS to all; no IVR); helpdesk
+  with categories and SLA deadlines, assign / start / resolve / close with a
+  rating / reopen, every step logged, photos, escalation to managers then
+  the committee. Bug caught by tests: a null assignee let anyone act on an
+  unassigned complaint (NULL trap again; fixed with coalesce).
 - **Watch:** one mobile test run failed once (13 of 14) and could not be
   reproduced in 16 reruns. If it recurs, capture the output with
   `flutter test --reporter expanded`.
@@ -103,8 +110,8 @@ decisions; Claude proposed the MVP split on request.
   once the brand is decided. Register Android app `com.aangan.aangan_mobile`
   and iOS app `com.aangan.aanganMobile` (these ids are permanent once the app
   is published, so rename them first if the brand changes).
-- **Next: Sprint 9** — notices, emergency broadcast, helpdesk. See the sprint
-  table in docs/mvp-scope.md.
+- **Next: Sprint 10** — committee dashboard, exports, privacy centre, audit-log
+  view. See the sprint table in docs/mvp-scope.md.
 
 Long-lead items to start in parallel (see docs/mvp-scope.md): TRAI DLT SMS
 sender ID, Razorpay/Cashfree sandbox, Play/Apple developer accounts (D-U-N-S),

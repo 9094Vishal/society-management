@@ -1450,4 +1450,168 @@ class AppLocalizationsMr extends AppLocalizations {
   String overdueSince(String date) {
     return '$date पासून थकीत';
   }
+
+  @override
+  String get noticesTitle => 'सूचना';
+
+  @override
+  String get noNotices => 'एकही सूचना नाही.';
+
+  @override
+  String get newNotice => 'नवीन सूचना';
+
+  @override
+  String get noticeTitleLabel => 'शीर्षक';
+
+  @override
+  String get noticeBodyLabel => 'संदेश';
+
+  @override
+  String get audienceLabel => 'कोणाला पाठवायचे';
+
+  @override
+  String get audienceEveryone => 'सर्व';
+
+  @override
+  String get audienceBlocks => 'निवडलेल्या विंग';
+
+  @override
+  String get audienceRoles => 'निवडलेले लोक';
+
+  @override
+  String get pinNotice => 'वर पिन करा';
+
+  @override
+  String get publish => 'पाठवा';
+
+  @override
+  String get emergencyBroadcast => 'आपत्कालीन संदेश';
+
+  @override
+  String get emergencyHelp => 'सर्वांना लगेच जातो, पुश आणि SMS ने, रात्रीही.';
+
+  @override
+  String get emergencyConfirm => 'हा आपत्कालीन संदेश आत्ता सर्वांना पाठवायचा?';
+
+  @override
+  String get emergencyLabel => 'आपत्कालीन';
+
+  @override
+  String get pinnedLabel => 'पिन केलेले';
+
+  @override
+  String readCount(int read, int audience) {
+    return '$audience पैकी $read जणांनी वाचले';
+  }
+
+  @override
+  String get noticeSent => 'सूचना पाठवली.';
+
+  @override
+  String get roleCommittee => 'कमिटी';
+
+  @override
+  String get categoryLabel => 'कशाबद्दल आहे?';
+
+  @override
+  String get whereLabel => 'कुठे?';
+
+  @override
+  String get whereMyFlat => 'माझा फ्लॅट';
+
+  @override
+  String get whereCommon => 'सामायिक जागा';
+
+  @override
+  String get locationLabel => 'कोणती जागा? (लिफ्ट, लॉबी, पार्किंग…)';
+
+  @override
+  String get describeProblem => 'समस्या सांगा';
+
+  @override
+  String get addPhoto => 'फोटो जोडा';
+
+  @override
+  String photosCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count फोटो',
+      one: '1 फोटो',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get submitComplaint => 'सादर करा';
+
+  @override
+  String complaintRaised(int number) {
+    return 'तक्रार #$number नोंदवली.';
+  }
+
+  @override
+  String get noComplaints => 'एकही तक्रार नाही.';
+
+  @override
+  String get tStatusOpen => 'खुली';
+
+  @override
+  String get tStatusAssigned => 'सोपवली';
+
+  @override
+  String get tStatusInProgress => 'काम सुरू आहे';
+
+  @override
+  String get tStatusResolved => 'सोडवली';
+
+  @override
+  String get tStatusClosed => 'बंद';
+
+  @override
+  String get tStatusReopened => 'पुन्हा उघडली';
+
+  @override
+  String dueBy(String time) {
+    return '$time पर्यंत';
+  }
+
+  @override
+  String get overdueLabel => 'वेळ उलटून गेली';
+
+  @override
+  String get commentHint => 'टिप्पणी लिहा';
+
+  @override
+  String get fixedButton => 'दुरुस्त झाले';
+
+  @override
+  String get notFixedButton => 'अजूनही दुरुस्त नाही';
+
+  @override
+  String get whatIsWrong => 'अजून काय चुकीचे आहे?';
+
+  @override
+  String get rateService => 'काम कसे झाले?';
+
+  @override
+  String get societyOffice => 'सोसायटी ऑफिस';
+
+  @override
+  String get assignTo => 'कोणाला सोपवायचे';
+
+  @override
+  String get startWork => 'काम सुरू करा';
+
+  @override
+  String get resolveLabel => 'सुटले म्हणून नोंदवा';
+
+  @override
+  String get resolutionNote => 'काय केले? (ऐच्छिक)';
+
+  @override
+  String get kpiOpenComplaints => 'प्रलंबित तक्रारी';
+
+  @override
+  String get kpiOverdueComplaints => 'मुदत ओलांडलेल्या तक्रारी';
 }

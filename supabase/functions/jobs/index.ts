@@ -7,6 +7,8 @@
 //   POST /jobs?job=reminders  every 15 minutes: queue the day's dues reminders,
 //                             send those due now (FR-BILL-08); the database
 //                             holds them back outside 09:00-20:00 IST
+//   POST /jobs?job=escalations every 15 minutes: complaints past their deadline
+//                             go to managers, then to the committee (FR-HELP-02)
 //
 // Protected by the CRON_SECRET secret, sent as the x-cron-secret header.
 // The decisions (which visits, what has expired) are made by database
@@ -71,7 +73,7 @@ Deno.serve(async (req) => {
       const body = r.reason === 'upcoming'
         ? `${amount} due on ${r.due_date} for flat ${r.unit_label}.`
         : `${amount} is overdue for flat ${r.unit_label}. Please pay to avoid interest.`;
-      const { delivered } = await sendPush(r.tokens, { title: r.society_name, body, data: { type: 'dues' }, channel: 'dues' });
+      const { delivered } = await sendPush(r.tokens, { title: r.society_name, body, data: { type: 'dues' }, channel: 'general' });
       pushed += delivered.length;
       // SMS only when no device got the push.
       if (delivered.length === 0 && r.phones?.length) {
@@ -88,5 +90,22 @@ Deno.serve(async (req) => {
     return json({ reminders: (data ?? []).length, pushed, sms });
   }
 
-  return json({ error: 'job must be fallback, retention or reminders' }, 400);
+  if (job === 'escalations') {
+    const { data, error } = await db.rpc('escalate_tickets');
+    if (error) return json({ error: error.message }, 500);
+    type E = { ticket_no: number; category: string; unit_label: string | null; level: number; phones: string[]; tokens: string[] };
+    let pushed = 0;
+    for (const e of (data ?? []) as E[]) {
+      const { delivered } = await sendPush(e.tokens, {
+        title: `Complaint #${e.ticket_no} is overdue`,
+        body: `${e.category}${e.unit_label ? `, flat ${e.unit_label}` : ''}${e.level === 2 ? ' (escalated to the committee)' : ''}`,
+        data: { type: 'ticket' },
+        channel: 'general',
+      });
+      pushed += delivered.length;
+    }
+    return json({ escalated: (data ?? []).length, pushed });
+  }
+
+  return json({ error: 'job must be fallback, retention, reminders or escalations' }, 400);
 });

@@ -2,6 +2,7 @@ import 'package:aangan_core/aangan_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../community/notices.dart';
 import '../gate/alerts.dart';
 import '../gate/visit_widgets.dart';
 import '../session/membership_picker.dart';
@@ -68,6 +69,7 @@ class GuardHome extends ConsumerWidget {
         ],
       ),
       body: Column(children: [
+        if (membership != null) EmergencyBanner(societyId: membership.societyId),
         if (membership != null) AlertsPanel(societyId: membership.societyId, responder: true),
         if (membership != null) _SyncBanner(societyId: membership.societyId),
         Padding(

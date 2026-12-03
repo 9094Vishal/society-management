@@ -2465,6 +2465,306 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Overdue since {date}'**
   String overdueSince(String date);
+
+  /// No description provided for @noticesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Notices'**
+  String get noticesTitle;
+
+  /// No description provided for @noNotices.
+  ///
+  /// In en, this message translates to:
+  /// **'No notices.'**
+  String get noNotices;
+
+  /// No description provided for @newNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'New notice'**
+  String get newNotice;
+
+  /// No description provided for @noticeTitleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get noticeTitleLabel;
+
+  /// No description provided for @noticeBodyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Message'**
+  String get noticeBodyLabel;
+
+  /// No description provided for @audienceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Send to'**
+  String get audienceLabel;
+
+  /// No description provided for @audienceEveryone.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone'**
+  String get audienceEveryone;
+
+  /// No description provided for @audienceBlocks.
+  ///
+  /// In en, this message translates to:
+  /// **'Chosen blocks'**
+  String get audienceBlocks;
+
+  /// No description provided for @audienceRoles.
+  ///
+  /// In en, this message translates to:
+  /// **'Chosen people'**
+  String get audienceRoles;
+
+  /// No description provided for @pinNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Pin to the top'**
+  String get pinNotice;
+
+  /// No description provided for @publish.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get publish;
+
+  /// No description provided for @emergencyBroadcast.
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency broadcast'**
+  String get emergencyBroadcast;
+
+  /// No description provided for @emergencyHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Goes to everyone at once, by push and SMS, even at night.'**
+  String get emergencyHelp;
+
+  /// No description provided for @emergencyConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Send this emergency message to everyone now?'**
+  String get emergencyConfirm;
+
+  /// No description provided for @emergencyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'EMERGENCY'**
+  String get emergencyLabel;
+
+  /// No description provided for @pinnedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Pinned'**
+  String get pinnedLabel;
+
+  /// No description provided for @readCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Read by {read} of {audience}'**
+  String readCount(int read, int audience);
+
+  /// No description provided for @noticeSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Notice sent.'**
+  String get noticeSent;
+
+  /// No description provided for @roleCommittee.
+  ///
+  /// In en, this message translates to:
+  /// **'Committee'**
+  String get roleCommittee;
+
+  /// No description provided for @categoryLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'What is it about?'**
+  String get categoryLabel;
+
+  /// No description provided for @whereLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Where?'**
+  String get whereLabel;
+
+  /// No description provided for @whereMyFlat.
+  ///
+  /// In en, this message translates to:
+  /// **'My flat'**
+  String get whereMyFlat;
+
+  /// No description provided for @whereCommon.
+  ///
+  /// In en, this message translates to:
+  /// **'Common area'**
+  String get whereCommon;
+
+  /// No description provided for @locationLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Which place? (lift, lobby, parking…)'**
+  String get locationLabel;
+
+  /// No description provided for @describeProblem.
+  ///
+  /// In en, this message translates to:
+  /// **'Describe the problem'**
+  String get describeProblem;
+
+  /// No description provided for @addPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Add photo'**
+  String get addPhoto;
+
+  /// No description provided for @photosCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 photo} other{{count} photos}}'**
+  String photosCount(int count);
+
+  /// No description provided for @submitComplaint.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit'**
+  String get submitComplaint;
+
+  /// No description provided for @complaintRaised.
+  ///
+  /// In en, this message translates to:
+  /// **'Complaint #{number} raised.'**
+  String complaintRaised(int number);
+
+  /// No description provided for @noComplaints.
+  ///
+  /// In en, this message translates to:
+  /// **'No complaints.'**
+  String get noComplaints;
+
+  /// No description provided for @tStatusOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get tStatusOpen;
+
+  /// No description provided for @tStatusAssigned.
+  ///
+  /// In en, this message translates to:
+  /// **'Assigned'**
+  String get tStatusAssigned;
+
+  /// No description provided for @tStatusInProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'In progress'**
+  String get tStatusInProgress;
+
+  /// No description provided for @tStatusResolved.
+  ///
+  /// In en, this message translates to:
+  /// **'Resolved'**
+  String get tStatusResolved;
+
+  /// No description provided for @tStatusClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed'**
+  String get tStatusClosed;
+
+  /// No description provided for @tStatusReopened.
+  ///
+  /// In en, this message translates to:
+  /// **'Reopened'**
+  String get tStatusReopened;
+
+  /// No description provided for @dueBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Due {time}'**
+  String dueBy(String time);
+
+  /// No description provided for @overdueLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue'**
+  String get overdueLabel;
+
+  /// No description provided for @commentHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Write a comment'**
+  String get commentHint;
+
+  /// No description provided for @fixedButton.
+  ///
+  /// In en, this message translates to:
+  /// **'It\'s fixed'**
+  String get fixedButton;
+
+  /// No description provided for @notFixedButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Still not fixed'**
+  String get notFixedButton;
+
+  /// No description provided for @whatIsWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'What is still wrong?'**
+  String get whatIsWrong;
+
+  /// No description provided for @rateService.
+  ///
+  /// In en, this message translates to:
+  /// **'How was it handled?'**
+  String get rateService;
+
+  /// No description provided for @societyOffice.
+  ///
+  /// In en, this message translates to:
+  /// **'Society office'**
+  String get societyOffice;
+
+  /// No description provided for @assignTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Assign to'**
+  String get assignTo;
+
+  /// No description provided for @startWork.
+  ///
+  /// In en, this message translates to:
+  /// **'Start work'**
+  String get startWork;
+
+  /// No description provided for @resolveLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark resolved'**
+  String get resolveLabel;
+
+  /// No description provided for @resolutionNote.
+  ///
+  /// In en, this message translates to:
+  /// **'What was done? (optional)'**
+  String get resolutionNote;
+
+  /// No description provided for @kpiOpenComplaints.
+  ///
+  /// In en, this message translates to:
+  /// **'Open complaints'**
+  String get kpiOpenComplaints;
+
+  /// No description provided for @kpiOverdueComplaints.
+  ///
+  /// In en, this message translates to:
+  /// **'Complaints overdue'**
+  String get kpiOverdueComplaints;
 }
 
 class _AppLocalizationsDelegate

@@ -902,5 +902,86 @@
         "type": "String"
       }
     }
-  }
+  },
+  "noticesTitle": "Notices",
+  "noNotices": "No notices.",
+  "newNotice": "New notice",
+  "noticeTitleLabel": "Title",
+  "noticeBodyLabel": "Message",
+  "audienceLabel": "Send to",
+  "audienceEveryone": "Everyone",
+  "audienceBlocks": "Chosen blocks",
+  "audienceRoles": "Chosen people",
+  "pinNotice": "Pin to the top",
+  "publish": "Send",
+  "emergencyBroadcast": "Emergency broadcast",
+  "emergencyHelp": "Goes to everyone at once, by push and SMS, even at night.",
+  "emergencyConfirm": "Send this emergency message to everyone now?",
+  "emergencyLabel": "EMERGENCY",
+  "pinnedLabel": "Pinned",
+  "readCount": "Read by {read} of {audience}",
+  "@readCount": {
+    "placeholders": {
+      "read": {
+        "type": "int"
+      },
+      "audience": {
+        "type": "int"
+      }
+    }
+  },
+  "noticeSent": "Notice sent.",
+  "roleCommittee": "Committee",
+  "categoryLabel": "What is it about?",
+  "whereLabel": "Where?",
+  "whereMyFlat": "My flat",
+  "whereCommon": "Common area",
+  "locationLabel": "Which place? (lift, lobby, parking…)",
+  "describeProblem": "Describe the problem",
+  "addPhoto": "Add photo",
+  "photosCount": "{count, plural, =1{1 photo} other{{count} photos}}",
+  "@photosCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "submitComplaint": "Submit",
+  "complaintRaised": "Complaint #{number} raised.",
+  "@complaintRaised": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "noComplaints": "No complaints.",
+  "tStatusOpen": "Open",
+  "tStatusAssigned": "Assigned",
+  "tStatusInProgress": "In progress",
+  "tStatusResolved": "Resolved",
+  "tStatusClosed": "Closed",
+  "tStatusReopened": "Reopened",
+  "dueBy": "Due {time}",
+  "@dueBy": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "overdueLabel": "Overdue",
+  "commentHint": "Write a comment",
+  "fixedButton": "It's fixed",
+  "notFixedButton": "Still not fixed",
+  "whatIsWrong": "What is still wrong?",
+  "rateService": "How was it handled?",
+  "societyOffice": "Society office",
+  "assignTo": "Assign to",
+  "startWork": "Start work",
+  "resolveLabel": "Mark resolved",
+  "resolutionNote": "What was done? (optional)",
+  "kpiOpenComplaints": "Open complaints",
+  "kpiOverdueComplaints": "Complaints overdue"
 }

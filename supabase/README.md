@@ -108,3 +108,15 @@ The database queues each bill's reminders on the days set per society
 and holds them back outside 09:00–20:00 IST. SMS goes only to flats whose
 push did not arrive; it needs `MSG91_DUES_TEMPLATE_ID` (variables `society`,
 `flat`, `amount`, `due`).
+
+## Notices and helpdesk (sprint 9)
+
+- `functions/broadcast-notice`: the admin console calls it after publishing a
+  notice. Push to the notice's audience; an emergency notice uses the alarm
+  channel (sounds in Do Not Disturb) and is also sent by SMS to everyone
+  (`MSG91_EMERGENCY_TEMPLATE_ID`, variables `society`, `title`). IVR calls are
+  not built: there is no voice provider yet.
+- Add a fourth schedule for overdue complaints:
+  `select cron.schedule('ticket-escalations', '*/15 * * * *', $$ ... jobs?job=escalations ... $$);`
+  (same shape as the reminders job). Past the deadline a complaint goes to
+  managers; past it by as long again, to the committee.

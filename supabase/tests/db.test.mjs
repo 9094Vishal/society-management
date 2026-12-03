@@ -1389,3 +1389,152 @@ test('reminders go once per bill and offset, only in waking hours', async () => 
   await as(s1ids.meera, () => assert.rejects(db.query('select queue_manual_reminder($1)', [a102]), /not found in your society/));
   await as(s1ids.priya, () => assert.rejects(db.query(`select * from take_reminders()`), /permission denied/));
 });
+
+// ---------------------------------------------------------------------------
+// Sprint 9: notices, read receipts, helpdesk. Society 1: 101 (Asha owner,
+// Dev family), 102 (Ravi owner), a guard, a committee member (mgr).
+// ---------------------------------------------------------------------------
+const s9 = {};
+const sees = (user, sql, params) => as(user, async () => (await rows(sql, params)).length);
+
+test('notices reach exactly their audience: everyone, a block, or a role', async () => {
+  const [a] = await rows(`insert into blocks (society_id, name) values ($1, 'A') returning id`, [ids.s1]);
+  const [b] = await rows(`insert into blocks (society_id, name) values ($1, 'B') returning id`, [ids.s1]);
+  await db.query('update units set block_id = $1 where id = $2', [a.id, ids.u101]);
+  await db.query('update units set block_id = $1 where id = $2', [b.id, ids.u102]);
+  s9.blockA = a.id;
+
+  const add = (title, blocks, roles, extra = '') => commitAs(ids.mgr, () => one(
+    `insert into notices (society_id, title, body, audience_blocks, audience_roles${extra ? ', pinned' : ''})
+     values ($1, $2, 'Body', $3, $4${extra ? ', true' : ''}) returning id`, [ids.s1, title, blocks, roles]));
+  s9.all = (await add('Water cut on Sunday', null, null, 'pin')).id;
+  s9.blockA_notice = (await add('A-wing lift service', [a.id], null)).id;
+  s9.guards = (await add('Night shift roster', null, ['guard'])).id;
+
+  const visible = async (user) => (await as(user, () => rows('select title from notices order by title'))).map((r) => r.title);
+  assert.deepEqual(await visible(ids.asha), ['A-wing lift service', 'Water cut on Sunday']);
+  assert.deepEqual(await visible(s2ids.dev), ['A-wing lift service', 'Water cut on Sunday']);
+  assert.deepEqual(await visible(ids.ravi), ['Water cut on Sunday']);
+  assert.deepEqual(await visible(ids.guard), ['Night shift roster', 'Water cut on Sunday']);
+  assert.equal((await visible(ids.mgr)).length, 3);
+  assert.deepEqual(await visible(ids.zoya), []);
+  await as(ids.asha, () => assert.rejects(
+    db.query(`insert into notices (society_id, title, body) values ($1, 'Mine', 'x')`, [ids.s1]), /row-level security/));
+});
+
+test('read receipts: only for notices one can see; counts for the committee', async () => {
+  await commitAs(ids.asha, () => db.query('insert into notice_reads (notice_id) values ($1)', [s9.blockA_notice]));
+  await as(ids.ravi, () => assert.rejects(
+    db.query('insert into notice_reads (notice_id) values ($1)', [s9.blockA_notice]), /row-level security/));
+  const stats = await as(ids.mgr, () => one('select audience_count, read_count from notice_stats($1) where notice_id = $2', [ids.s1, s9.blockA_notice]));
+  assert.deepEqual(stats, { audience_count: 2, read_count: 1 }); // Asha and Dev live in A
+  await as(ids.asha, () => assert.rejects(db.query('select * from notice_stats($1)', [ids.s1]), /only the committee/));
+
+  await db.query('begin');
+  try {
+    await db.query('set local role service_role');
+    assert.equal((await rows('select * from notice_targets($1)', [s9.guards])).length, 1);
+  } finally {
+    await db.query('rollback');
+  }
+  await as(ids.mgr, () => assert.rejects(db.query('select * from notice_targets($1)', [s9.all]), /permission denied/));
+});
+
+test('a new complaint always starts open, numbered, with its category\'s deadline', async () => {
+  const t = await commitAs(ids.asha, () => one(`
+    insert into tickets (society_id, unit_id, category, description, status, assigned_to)
+    values ($1, $2, 'Lift', 'Lift stuck on 3rd floor', 'closed', $3) returning *`, [ids.s1, ids.u101, ids.asha]));
+  assert.equal(t.status, 'open');
+  assert.equal(t.assigned_to, null);
+  assert.ok(t.category_id);
+  const hours = (Date.parse(t.sla_due_at) - Date.parse(t.created_at)) / 3600000;
+  assert.ok(Math.abs(hours - 4) < 0.01, `lift deadline 4h, got ${hours}`);
+  const t2 = await commitAs(ids.asha, () => one(
+    `insert into tickets (society_id, category, description) values ($1, 'Housekeeping', 'Lobby not cleaned') returning *`, [ids.s1]));
+  assert.equal(t2.ticket_no, t.ticket_no + 1);
+  s9.ticket = t.id;
+
+  assert.equal(await sees(ids.ravi, 'select id from tickets where id = $1', [t.id]), 0);
+  assert.equal(await sees(ids.mgr, 'select id from tickets where id = $1', [t.id]), 1);
+  // Nobody edits a complaint directly any more, not even the committee.
+  for (const user of [ids.asha, ids.mgr]) {
+    await as(user, async () => assert.equal((await db.query(`update tickets set status = 'closed' where id = $1`, [t.id])).rowCount, 0));
+  }
+});
+
+test('helpdesk steps: assign, start, resolve, reopen, resolve, close with a rating', async () => {
+  const act = (user, action, extra = {}) => commitAs(user, () => one(
+    `select * from ticket_action($1, $2, $3, $4, $5)`, [s9.ticket, action, extra.note ?? null, extra.assignee ?? null, extra.rating ?? null]));
+  const refuse = (user, action, why, extra = {}) => as(user, () => assert.rejects(db.query(
+    `select ticket_action($1, $2, $3, $4, $5)`, [s9.ticket, action, extra.note ?? null, extra.assignee ?? null, extra.rating ?? null]), why));
+
+  await refuse(ids.asha, 'assign', /only the committee/, { assignee: ids.mgr });
+  await refuse(ids.mgr, 'assign', /manager or committee member/, { assignee: ids.ravi });
+  // A neighbour cannot touch an unassigned complaint (assigned_to is null: the NULL trap).
+  await refuse(ids.ravi, 'start', /complaint not found/);
+  await refuse(ids.ravi, 'resolve', /complaint not found/);
+  assert.equal((await act(ids.mgr, 'assign', { assignee: ids.mgr })).status, 'assigned');
+  assert.equal((await act(ids.mgr, 'start')).status, 'in_progress');
+  await refuse(ids.asha, 'close', /cannot close a complaint that is in_progress/);
+  assert.equal((await act(ids.mgr, 'resolve', { note: 'Reset the controller' })).status, 'resolved');
+
+  await commitAs(ids.asha, () => db.query(`insert into ticket_comments (ticket_id, body) values ($1, 'Still jerky')`, [s9.ticket]));
+  await refuse(ids.asha, 'reopen', /say what is still wrong/);
+  const reopened = await act(ids.asha, 'reopen', { note: 'Lift jerks between floors' });
+  assert.equal(reopened.status, 'reopened');
+  assert.ok(Date.parse(reopened.sla_due_at) > Date.now() + 3.9 * 3600000, 'deadline starts again');
+  await act(ids.mgr, 'resolve');
+  await refuse(ids.asha, 'close', /rating must be 1 to 5/, { rating: 6 });
+  const closed = await act(ids.asha, 'close', { rating: 5 });
+  assert.deepEqual([closed.status, closed.rating], ['closed', 5]);
+
+  const thread = await as(ids.asha, () => rows(`select kind, body from ticket_comments where ticket_id = $1 order by created_at`, [s9.ticket]));
+  assert.deepEqual(thread.filter((c) => c.kind === 'event').map((c) => c.body.split(' ')[0]),
+    ['assigned', 'work', 'resolved:', 'reopened:', 'resolved', 'confirmed']);
+  await as(ids.asha, () => assert.rejects(
+    db.query(`insert into ticket_comments (ticket_id, body) values ($1, 'thanks')`, [s9.ticket]), /row-level security/));
+  await as(ids.asha, () => assert.rejects(
+    db.query(`insert into ticket_comments (ticket_id, body, kind) values ($1, 'fake', 'event')`, [s9.ticket]), /row-level security/));
+});
+
+test('complaint photos: the raiser uploads to their own complaint; neighbours cannot see them', async () => {
+  const t = await commitAs(ids.asha, () => one(
+    `insert into tickets (society_id, unit_id, category, description) values ($1, $2, 'Plumbing', 'Leak') returning id`, [ids.s1, ids.u101]));
+  const r = await commitAs(ids.ravi, () => one(
+    `insert into tickets (society_id, unit_id, category, description) values ($1, $2, 'Plumbing', 'Leak') returning id`, [ids.s1, ids.u102]));
+  const path = `${ids.s1}/${t.id}/1.jpg`;
+  await commitAs(ids.asha, async () => {
+    await db.query(`insert into storage.objects (bucket_id, name) values ('ticket-photos', $1)`, [path]);
+    await db.query('select attach_ticket_photos($1, $2)', [t.id, [path]]);
+  });
+  await as(ids.asha, async () => {
+    await db.query('savepoint s');
+    await assert.rejects(db.query(`insert into storage.objects (bucket_id, name) values ('ticket-photos', $1)`, [`${ids.s1}/${r.id}/1.jpg`]), /row-level security/);
+    await db.query('rollback to savepoint s');
+    await assert.rejects(db.query('select attach_ticket_photos($1, $2)', [t.id, [`${ids.s1}/${r.id}/1.jpg`]]), /complaint not found/);
+  });
+  const photos = (user) => sees(user, `select id from storage.objects where bucket_id = 'ticket-photos'`);
+  assert.equal(await photos(ids.asha), 1);
+  assert.equal(await photos(ids.mgr), 1);
+  assert.equal(await photos(ids.ravi), 0);
+});
+
+test('overdue complaints escalate: to managers first, then to the committee; once each', async () => {
+  const t1 = await commitAs(ids.asha, () => one(
+    `insert into tickets (society_id, unit_id, category, description) values ($1, $2, 'Security', 'Stranger at door') returning id`, [ids.s1, ids.u101]));
+  // Raised 5 hours ago with a 2-hour deadline: 3 hours late, more than the 2 hours allowed -> committee.
+  await db.query(`update tickets set created_at = now() - interval '5 hours', sla_due_at = now() - interval '3 hours' where id = $1`, [t1.id]);
+  await db.query('begin');
+  try {
+    await db.query('set local role service_role');
+    const out = await rows('select * from escalate_tickets()');
+    const mine = out.find((o) => o.ticket_id === t1.id);
+    assert.equal(mine.level, 2);
+    assert.equal(mine.category, 'Security');
+    assert.ok(mine.phones.length >= 1); // the committee member
+    assert.equal((await rows('select * from escalate_tickets()')).filter((o) => o.ticket_id === t1.id).length, 0, 'once');
+  } finally {
+    await db.query('rollback');
+  }
+  await as(ids.mgr, () => assert.rejects(db.query('select * from escalate_tickets()'), /permission denied/));
+});

@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'members/members_page.dart';
 import 'billing/arrears_section.dart';
+import 'community/helpdesk_page.dart';
+import 'community/notices_page.dart';
 import 'billing/billing_page.dart';
 import 'members/gates_page.dart';
 import 'members/staff_page.dart';
@@ -40,6 +42,8 @@ class _ConsoleShellState extends ConsumerState<ConsoleShell> {
       2 => MembersPage(societyId: widget.membership.societyId),
       3 => StaffPage(societyId: widget.membership.societyId),
       4 => GatesPage(societyId: widget.membership.societyId),
+      5 => HelpdeskPage(societyId: widget.membership.societyId),
+      6 => NoticesPage(societyId: widget.membership.societyId),
       _ => Center(child: Text('${sections[_section].$2}: not built yet')),
     };
     final canSwitch = (ref.watch(membershipsProvider).value ?? const [])
@@ -112,7 +116,10 @@ class _Dashboard extends StatelessWidget {
       children: [
         Text(t.adminDashboard, style: Theme.of(context).textTheme.headlineSmall),
         const SizedBox(height: AanganSpace.lg),
-        DuesTiles(societyId: societyId),
+        Wrap(spacing: AanganSpace.lg, runSpacing: AanganSpace.lg, children: [
+          DuesTiles(societyId: societyId),
+          HelpdeskTiles(societyId: societyId),
+        ]),
         const SizedBox(height: AanganSpace.xl),
         DefaultersSection(societyId: societyId),
       ],

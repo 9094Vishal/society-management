@@ -3,6 +3,7 @@ import 'models/flat.dart';
 import 'models/gates.dart';
 import 'models/passes.dart';
 import 'models/roles.dart';
+import 'data/community_repository.dart';
 import 'data/payment_repository.dart';
 import 'models/visit.dart';
 
@@ -116,5 +117,16 @@ extension PaymentLabels on AppLocalizations {
         'captured' => payStatusCaptured,
         'failed' => payStatusFailed,
         _ => payStatusPending,
+      };
+}
+
+extension CommunityLabels on AppLocalizations {
+  String ticketStatusName(TicketStatus s) => switch (s) {
+        TicketStatus.open => tStatusOpen,
+        TicketStatus.assigned => tStatusAssigned,
+        TicketStatus.inProgress => tStatusInProgress,
+        TicketStatus.resolved => tStatusResolved,
+        TicketStatus.closed => tStatusClosed,
+        TicketStatus.reopened => tStatusReopened,
       };
 }

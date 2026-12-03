@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../session/membership_picker.dart';
+import '../community/helpdesk.dart';
+import '../community/notices.dart';
 import '../gate/alerts.dart';
 import 'dues.dart';
 import 'preapprove_screen.dart';
@@ -29,12 +31,19 @@ class _ResidentShellState extends ConsumerState<ResidentShell> {
       _HomeTab(t: t, unitId: unitId, societyId: ref.watch(activeMembershipProvider)?.societyId),
       unitId == null ? _Placeholder(title: t.navVisitors, note: 'FR-GATE-01') : VisitorsTab(unitId: unitId),
       unitId == null ? _Placeholder(title: t.duesTitle, note: 'FR-BILL-04') : DuesTab(unitId: unitId),
-      _Placeholder(title: t.navHelpdesk, note: 'FR-HELP-01 to 03'),
+      HelpdeskTab(societyId: ref.watch(activeMembershipProvider)?.societyId ?? '', unitId: unitId),
     ];
     final scaffold = Scaffold(
       appBar: AppBar(
         title: _MembershipTitle(membership: ref.watch(activeMembershipProvider)),
         actions: [
+          IconButton(
+            key: const Key('open-notices'),
+            tooltip: t.noticesTitle,
+            icon: const Icon(Icons.notifications_none),
+            onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                builder: (_) => NoticesScreen(societyId: ref.read(activeMembershipProvider)!.societyId))),
+          ),
           if (ref.watch(activeMembershipProvider)?.unitId != null)
             IconButton(
               key: const Key('my-flat'),
@@ -82,9 +91,11 @@ class _HomeTab extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.all(AanganSpace.lg),
       children: [
+        if (societyId != null) EmergencyBanner(societyId: societyId!),
         if (societyId != null) AlertsPanel(societyId: societyId!, responder: false),
         const SizedBox(height: AanganSpace.sm),
         if (unitId != null) PendingVisits(unitId: unitId!),
+        if (societyId != null) PinnedNotices(societyId: societyId!),
         if (unitId != null) BalanceCard(unitId: unitId!),
         const SizedBox(height: AanganSpace.md),
         Row(children: [
@@ -101,7 +112,11 @@ class _HomeTab extends StatelessWidget {
           const SizedBox(width: AanganSpace.md),
           Expanded(
             child: OutlinedButton.icon(
-              onPressed: () {},
+              key: const Key('home-raise-complaint'),
+              onPressed: societyId == null
+                  ? null
+                  : () => Navigator.of(context).push(MaterialPageRoute<void>(
+                      builder: (_) => RaiseTicketScreen(societyId: societyId!, unitId: unitId))),
               icon: const Icon(Icons.build_outlined),
               label: Text(t.raiseComplaint, textAlign: TextAlign.center),
             ),

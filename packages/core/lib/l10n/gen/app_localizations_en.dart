@@ -1448,4 +1448,169 @@ class AppLocalizationsEn extends AppLocalizations {
   String overdueSince(String date) {
     return 'Overdue since $date';
   }
+
+  @override
+  String get noticesTitle => 'Notices';
+
+  @override
+  String get noNotices => 'No notices.';
+
+  @override
+  String get newNotice => 'New notice';
+
+  @override
+  String get noticeTitleLabel => 'Title';
+
+  @override
+  String get noticeBodyLabel => 'Message';
+
+  @override
+  String get audienceLabel => 'Send to';
+
+  @override
+  String get audienceEveryone => 'Everyone';
+
+  @override
+  String get audienceBlocks => 'Chosen blocks';
+
+  @override
+  String get audienceRoles => 'Chosen people';
+
+  @override
+  String get pinNotice => 'Pin to the top';
+
+  @override
+  String get publish => 'Send';
+
+  @override
+  String get emergencyBroadcast => 'Emergency broadcast';
+
+  @override
+  String get emergencyHelp =>
+      'Goes to everyone at once, by push and SMS, even at night.';
+
+  @override
+  String get emergencyConfirm => 'Send this emergency message to everyone now?';
+
+  @override
+  String get emergencyLabel => 'EMERGENCY';
+
+  @override
+  String get pinnedLabel => 'Pinned';
+
+  @override
+  String readCount(int read, int audience) {
+    return 'Read by $read of $audience';
+  }
+
+  @override
+  String get noticeSent => 'Notice sent.';
+
+  @override
+  String get roleCommittee => 'Committee';
+
+  @override
+  String get categoryLabel => 'What is it about?';
+
+  @override
+  String get whereLabel => 'Where?';
+
+  @override
+  String get whereMyFlat => 'My flat';
+
+  @override
+  String get whereCommon => 'Common area';
+
+  @override
+  String get locationLabel => 'Which place? (lift, lobby, parking…)';
+
+  @override
+  String get describeProblem => 'Describe the problem';
+
+  @override
+  String get addPhoto => 'Add photo';
+
+  @override
+  String photosCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count photos',
+      one: '1 photo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get submitComplaint => 'Submit';
+
+  @override
+  String complaintRaised(int number) {
+    return 'Complaint #$number raised.';
+  }
+
+  @override
+  String get noComplaints => 'No complaints.';
+
+  @override
+  String get tStatusOpen => 'Open';
+
+  @override
+  String get tStatusAssigned => 'Assigned';
+
+  @override
+  String get tStatusInProgress => 'In progress';
+
+  @override
+  String get tStatusResolved => 'Resolved';
+
+  @override
+  String get tStatusClosed => 'Closed';
+
+  @override
+  String get tStatusReopened => 'Reopened';
+
+  @override
+  String dueBy(String time) {
+    return 'Due $time';
+  }
+
+  @override
+  String get overdueLabel => 'Overdue';
+
+  @override
+  String get commentHint => 'Write a comment';
+
+  @override
+  String get fixedButton => 'It\'s fixed';
+
+  @override
+  String get notFixedButton => 'Still not fixed';
+
+  @override
+  String get whatIsWrong => 'What is still wrong?';
+
+  @override
+  String get rateService => 'How was it handled?';
+
+  @override
+  String get societyOffice => 'Society office';
+
+  @override
+  String get assignTo => 'Assign to';
+
+  @override
+  String get startWork => 'Start work';
+
+  @override
+  String get resolveLabel => 'Mark resolved';
+
+  @override
+  String get resolutionNote => 'What was done? (optional)';
+
+  @override
+  String get kpiOpenComplaints => 'Open complaints';
+
+  @override
+  String get kpiOverdueComplaints => 'Complaints overdue';
 }
