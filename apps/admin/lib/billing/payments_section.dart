@@ -1,6 +1,7 @@
 import 'package:aangan_core/aangan_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 
 final societyPaymentsProvider = FutureProvider.family<List<Payment>, String>(
     (ref, s) => ref.watch(paymentRepositoryProvider).societyPayments(s));
@@ -20,7 +21,7 @@ class PaymentsSection extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final t = AppLocalizations.of(context);
     final payments = ref.watch(societyPaymentsProvider(societyId)).value ?? const <Payment>[];
-    final date = MaterialLocalizations.of(context).formatMediumDate;
+    final date = DateFormat.yMMMd(Localizations.localeOf(context).toLanguageTag()).format;
     final title = Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700);
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Row(children: [
@@ -187,7 +188,7 @@ class _RecordDialogState extends ConsumerState<_RecordDialog> {
           ],
           gap,
           Row(children: [
-            Expanded(child: Text('${t.receivedOn}: ${MaterialLocalizations.of(context).formatMediumDate(_on)}')),
+            Expanded(child: Text('${t.receivedOn}: ${DateFormat.yMMMd(Localizations.localeOf(context).toLanguageTag()).format(_on)}')),
             TextButton(
               onPressed: () async {
                 final d = await showDatePicker(

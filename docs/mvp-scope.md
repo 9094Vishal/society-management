@@ -72,7 +72,7 @@ NFR-26 (insert-only ledger, tested).
 | 5 | 15 – 26 Mar | Vehicles, SOS, retention job, multiple gates (**built early, 3 Dec 2026**, plus the NFR-06 SMS fallback job) |
 | 6 | 29 Mar – 9 Apr | Billing heads, invoice runs, ledger posting (**built early, 3 Dec 2026**; GST invoices and credit notes in the launch release) |
 | 7 | 12 – 23 Apr | Online payment (sandbox), webhook, receipts, allocation (**built early, 3 Dec 2026**; not yet run against a real sandbox) |
-| 8 | 26 Apr – 7 May | Interest and late fees, reminders, defaulter list, cash and cheque entry |
+| 8 | 26 Apr – 7 May | Interest and late fees, reminders, defaulter list, cash and cheque entry (**built early, 3 Dec 2026**; Gujarat interest ceiling 18% pending legal review) |
 | 9 | 10 – 21 May | Notices, emergency broadcast, helpdesk |
 | 10 | 24 May – 4 Jun | Committee dashboard, exports, privacy centre, audit-log view |
 | 11–12 | 7 Jun – 2 Jul | Translation review, accessibility, security review, load test |

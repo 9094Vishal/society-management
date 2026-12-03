@@ -1,6 +1,7 @@
 import 'package:aangan_core/aangan_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 
 import 'dues.dart';
 
@@ -182,7 +183,7 @@ class PaymentHistory extends ConsumerWidget {
     final t = AppLocalizations.of(context);
     final payments = ref.watch(unitPaymentsProvider(unitId)).value ?? const <Payment>[];
     if (payments.isEmpty) return const SizedBox.shrink();
-    final date = MaterialLocalizations.of(context).formatMediumDate;
+    final date = DateFormat.yMMMd(Localizations.localeOf(context).toLanguageTag()).format;
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       const SizedBox(height: AanganSpace.lg),
       Text(t.paymentsTitle, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),

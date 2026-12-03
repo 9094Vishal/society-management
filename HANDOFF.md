@@ -84,6 +84,14 @@ decisions; Claude proposed the MVP split on request.
   the society absorbs to 5500 bank charges), settlement of the oldest bills
   first, advances used by the next bill, and office entry of cash, cheque and
   bank transfers. Waiting on a Razorpay (or Cashfree) sandbox to run it.
+- **Sprint 8 built early (3 Dec 2026):** simple interest on unpaid charges
+  (never on interest; Maharashtra 12% cap, 18% ceiling elsewhere until legal
+  review), grace period, one late fee per overdue bill, each charge recorded
+  against its bill so days are never billed twice, one draft at a time;
+  defaulter list with manual reminders (one a day per flat), scheduled
+  reminders (3 days before, 1 and 7 after, 09:00-20:00 IST only), real
+  dashboard figures (collection, overdue, flats overdue), "overdue since" for
+  residents. Dates now always show the year.
 - **Watch:** one mobile test run failed once (13 of 14) and could not be
   reproduced in 16 reruns. If it recurs, capture the output with
   `flutter test --reporter expanded`.
@@ -95,8 +103,8 @@ decisions; Claude proposed the MVP split on request.
   once the brand is decided. Register Android app `com.aangan.aangan_mobile`
   and iOS app `com.aangan.aanganMobile` (these ids are permanent once the app
   is published, so rename them first if the brand changes).
-- **Next: Sprint 8** — interest and late fees (Maharashtra 12% cap), reminders,
-  defaulter list. See the sprint table in docs/mvp-scope.md.
+- **Next: Sprint 9** — notices, emergency broadcast, helpdesk. See the sprint
+  table in docs/mvp-scope.md.
 
 Long-lead items to start in parallel (see docs/mvp-scope.md): TRAI DLT SMS
 sender ID, Razorpay/Cashfree sandbox, Play/Apple developer accounts (D-U-N-S),

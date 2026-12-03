@@ -93,19 +93,20 @@ class BillingHead {
 /// One line of a bill preview. [amountPaise] is null when a per-sq-ft head
 /// meets a flat with no carpet area (skipped, and shown to the committee).
 class BillLine {
-  const BillLine({required this.unitId, required this.unitLabel, required this.headId, required this.headName, this.amountPaise});
+  const BillLine({required this.unitId, required this.unitLabel, required this.headName, this.headId, this.amountPaise});
 
   factory BillLine.fromJson(Map<String, dynamic> j) => BillLine(
         unitId: j['unit_id'] as String,
         unitLabel: j['unit_label'] as String,
-        headId: j['head_id'] as String,
+        headId: j['head_id'] as String?,
         headName: j['head_name'] as String,
         amountPaise: (j['amount_paise'] as num?)?.toInt(),
       );
 
   final String unitId;
   final String unitLabel;
-  final String headId;
+  /// Null for interest and late-fee lines.
+  final String? headId;
   final String headName;
   final int? amountPaise;
 }
@@ -201,3 +202,44 @@ class UnitBalance {
 /// Same rule as `compute_bills` in the database, for the demo and for
 /// showing totals: monthly amount x months, rounded to the rupee.
 int roundToRupee(num monthlyPaise, int months) => ((monthlyPaise * months) / 100).round() * 100;
+
+/// Interest and late fees (FR-BILL-03). Maharashtra caps the rate at 12%.
+class InterestSettings {
+  const InterestSettings({this.rateBp = 0, this.graceDays = 0, this.lateFeePaise = 0});
+  final int rateBp;
+  final int graceDays;
+  final int lateFeePaise;
+}
+
+/// A flat with bills past their due date (FR-BILL-08).
+class Defaulter {
+  const Defaulter({
+    required this.unitId,
+    required this.unitLabel,
+    required this.overduePaise,
+    required this.oldestDue,
+    required this.daysOverdue,
+    required this.overdueBills,
+    this.lastReminded,
+  });
+
+  final String unitId;
+  final String unitLabel;
+  final int overduePaise;
+  final DateTime oldestDue;
+  final int daysOverdue;
+  final int overdueBills;
+  final DateTime? lastReminded;
+}
+
+/// Billed and collected for one issued bill run.
+class CollectionRun {
+  const CollectionRun({required this.periodStart, required this.months, required this.billedPaise, required this.collectedPaise});
+  final DateTime periodStart;
+  final int months;
+  final int billedPaise;
+  final int collectedPaise;
+
+  /// 0..1
+  double get rate => billedPaise == 0 ? 0 : collectedPaise / billedPaise;
+}

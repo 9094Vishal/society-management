@@ -1395,4 +1395,59 @@ class AppLocalizationsMr extends AppLocalizations {
 
   @override
   String get payStatusFailed => 'अयशस्वी';
+
+  @override
+  String get interestTitle => 'व्याज आणि विलंब शुल्क';
+
+  @override
+  String get interestRate => 'वार्षिक व्याज (सरळ)';
+
+  @override
+  String get graceDays => 'सवलत कालावधी';
+
+  @override
+  String get lateFee => 'प्रत्येक थकीत बिलावर विलंब शुल्क (₹)';
+
+  @override
+  String get interestHelp =>
+      'पुढच्या बिलात लागते, फक्त थकीत शुल्कावर (व्याजावर कधीच नाही). महाराष्ट्रात जास्तीत जास्त 12% वार्षिक.';
+
+  @override
+  String get defaultersTitle => 'थकीत';
+
+  @override
+  String get noDefaulters => 'एकही थकीत बिल नाही.';
+
+  @override
+  String get colOverdue => 'थकीत';
+
+  @override
+  String get colOldestDue => 'केव्हापासून देय';
+
+  @override
+  String get colDays => 'दिवस';
+
+  @override
+  String get colReminded => 'शेवटचे स्मरण';
+
+  @override
+  String get remind => 'आठवण करून द्या';
+
+  @override
+  String get reminderQueued =>
+      'स्मरण रांगेत आहे. ते सकाळी 9 ते रात्री 8 दरम्यान पाठवले जाते.';
+
+  @override
+  String get kpiCollection => 'मागील बिलाची वसुली';
+
+  @override
+  String get kpiOutstanding => 'थकीत रक्कम';
+
+  @override
+  String get kpiDefaulters => 'थकीत फ्लॅट';
+
+  @override
+  String overdueSince(String date) {
+    return '$date पासून थकीत';
+  }
 }

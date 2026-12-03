@@ -1393,4 +1393,59 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get payStatusFailed => 'Failed';
+
+  @override
+  String get interestTitle => 'Interest and late fees';
+
+  @override
+  String get interestRate => 'Interest a year (simple)';
+
+  @override
+  String get graceDays => 'Grace period';
+
+  @override
+  String get lateFee => 'Late fee per overdue bill (₹)';
+
+  @override
+  String get interestHelp =>
+      'Charged on the next bill, only on unpaid charges (never on interest). Maharashtra allows at most 12% a year.';
+
+  @override
+  String get defaultersTitle => 'Overdue';
+
+  @override
+  String get noDefaulters => 'No overdue bills.';
+
+  @override
+  String get colOverdue => 'Overdue';
+
+  @override
+  String get colOldestDue => 'Due since';
+
+  @override
+  String get colDays => 'Days';
+
+  @override
+  String get colReminded => 'Last reminder';
+
+  @override
+  String get remind => 'Remind';
+
+  @override
+  String get reminderQueued =>
+      'Reminder queued. It is sent between 9 am and 8 pm.';
+
+  @override
+  String get kpiCollection => 'Collected, last bill';
+
+  @override
+  String get kpiOutstanding => 'Overdue dues';
+
+  @override
+  String get kpiDefaulters => 'Flats overdue';
+
+  @override
+  String overdueSince(String date) {
+    return 'Overdue since $date';
+  }
 }

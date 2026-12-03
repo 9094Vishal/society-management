@@ -376,5 +376,22 @@
   "onlineStatusNotReady": "ऑनलाइन पेमेंट अजून सुरू नाही. प्रत्येक सोसायटीचे स्वतःचे मर्चंट खाते सुरुवातीला जोडले जाते.",
   "payStatusPending": "प्रलंबित",
   "payStatusCaptured": "मिळाले",
-  "payStatusFailed": "अयशस्वी"
+  "payStatusFailed": "अयशस्वी",
+  "interestTitle": "व्याज आणि विलंब शुल्क",
+  "interestRate": "वार्षिक व्याज (सरळ)",
+  "graceDays": "सवलत कालावधी",
+  "lateFee": "प्रत्येक थकीत बिलावर विलंब शुल्क (₹)",
+  "interestHelp": "पुढच्या बिलात लागते, फक्त थकीत शुल्कावर (व्याजावर कधीच नाही). महाराष्ट्रात जास्तीत जास्त 12% वार्षिक.",
+  "defaultersTitle": "थकीत",
+  "noDefaulters": "एकही थकीत बिल नाही.",
+  "colOverdue": "थकीत",
+  "colOldestDue": "केव्हापासून देय",
+  "colDays": "दिवस",
+  "colReminded": "शेवटचे स्मरण",
+  "remind": "आठवण करून द्या",
+  "reminderQueued": "स्मरण रांगेत आहे. ते सकाळी 9 ते रात्री 8 दरम्यान पाठवले जाते.",
+  "kpiCollection": "मागील बिलाची वसुली",
+  "kpiOutstanding": "थकीत रक्कम",
+  "kpiDefaulters": "थकीत फ्लॅट",
+  "overdueSince": "{date} पासून थकीत"
 }

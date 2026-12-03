@@ -1,6 +1,7 @@
 import 'package:aangan_core/aangan_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 
 import 'pay_screen.dart';
 
@@ -20,6 +21,12 @@ class BalanceCard extends ConsumerWidget {
     final t = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
     final balance = ref.watch(unitBalanceProvider(unitId)).value;
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final overdue = (ref.watch(unitInvoicesProvider(unitId)).value ?? const <Invoice>[])
+        .where((i) => i.status != 'paid' && i.dueDate.isBefore(today))
+        .map((i) => i.dueDate)
+        .fold<DateTime?>(null, (a, b) => a == null || b.isBefore(a) ? b : a);
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(AanganSpace.lg),
@@ -31,6 +38,9 @@ class BalanceCard extends ConsumerWidget {
           else if (balance > 0) ...[
             Text(t.youOwe, style: const TextStyle(color: AanganColors.ink2)),
             Text(formatInr(balance), key: const Key('balance'), style: text.headlineMedium),
+            if (overdue != null)
+              Text(t.overdueSince(DateFormat.yMMMd(Localizations.localeOf(context).toLanguageTag()).format(overdue)),
+                  key: const Key('overdue-since'), style: const TextStyle(color: AanganColors.danger, fontWeight: FontWeight.w600)),
           ] else if (balance < 0)
             Text(t.paidAhead(formatInr(-balance)), key: const Key('balance'), style: text.titleLarge?.copyWith(color: AanganColors.success))
           else
@@ -63,7 +73,7 @@ class DuesTab extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final t = AppLocalizations.of(context);
     final invoices = ref.watch(unitInvoicesProvider(unitId));
-    final date = MaterialLocalizations.of(context).formatMediumDate;
+    final date = DateFormat.yMMMd(Localizations.localeOf(context).toLanguageTag()).format;
     return RefreshIndicator(
       onRefresh: () async {
         ref.invalidate(unitBalanceProvider(unitId));

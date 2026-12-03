@@ -4,6 +4,9 @@
 //                             unanswered after 30 seconds (NFR-06)
 //   POST /jobs?job=retention  daily: delete expired visit records and the
 //                             photo files themselves (FR-GATE-09, NFR-15)
+//   POST /jobs?job=reminders  every 15 minutes: queue the day's dues reminders,
+//                             send those due now (FR-BILL-08); the database
+//                             holds them back outside 09:00-20:00 IST
 //
 // Protected by the CRON_SECRET secret, sent as the x-cron-secret header.
 // The decisions (which visits, what has expired) are made by database
@@ -11,7 +14,8 @@
 //
 // NOT YET RUN (no Deno on the dev machine).
 import { createClient } from 'npm:@supabase/supabase-js@2.49.4';
-import { env, json } from '../_shared/sms.ts';
+import { sendPush } from '../_shared/push.ts';
+import { env, json, sendSms } from '../_shared/sms.ts';
 import { smsVisit } from '../_shared/visit_sms.ts';
 
 Deno.serve(async (req) => {
@@ -55,5 +59,34 @@ Deno.serve(async (req) => {
     return json({ files: removed });
   }
 
-  return json({ error: 'job must be fallback or retention' }, 400);
+  if (job === 'reminders') {
+    await db.rpc('queue_due_reminders');
+    const { data, error } = await db.rpc('take_reminders');
+    if (error) return json({ error: error.message }, 500);
+    type R = { reason: string; society_name: string; unit_label: string; due_paise: number; due_date: string; phones: string[] | null; tokens: string[] };
+    let pushed = 0;
+    let sms = 0;
+    for (const r of (data ?? []) as R[]) {
+      const amount = `₹${Math.round(r.due_paise / 100).toLocaleString('en-IN')}`;
+      const body = r.reason === 'upcoming'
+        ? `${amount} due on ${r.due_date} for flat ${r.unit_label}.`
+        : `${amount} is overdue for flat ${r.unit_label}. Please pay to avoid interest.`;
+      const { delivered } = await sendPush(r.tokens, { title: r.society_name, body, data: { type: 'dues' }, channel: 'dues' });
+      pushed += delivered.length;
+      // SMS only when no device got the push.
+      if (delivered.length === 0 && r.phones?.length) {
+        try {
+          await sendSms('MSG91_DUES_TEMPLATE_ID',
+            r.phones.map((phone) => ({ phone, variables: { society: r.society_name, flat: r.unit_label, amount, due: r.due_date } })),
+            () => `${r.society_name}: ${body}`);
+          sms += r.phones.length;
+        } catch (e) {
+          console.error(`dues SMS failed: ${e instanceof Error ? e.message : e}`);
+        }
+      }
+    }
+    return json({ reminders: (data ?? []).length, pushed, sms });
+  }
+
+  return json({ error: 'job must be fallback, retention or reminders' }, 400);
 });

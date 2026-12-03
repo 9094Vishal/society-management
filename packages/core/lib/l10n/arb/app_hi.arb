@@ -376,5 +376,22 @@
   "onlineStatusNotReady": "ऑनलाइन भुगतान अभी शुरू नहीं है। हर सोसाइटी का अपना मर्चेंट खाता शुरुआत में जोड़ा जाता है।",
   "payStatusPending": "बाकी",
   "payStatusCaptured": "प्राप्त",
-  "payStatusFailed": "असफल"
+  "payStatusFailed": "असफल",
+  "interestTitle": "ब्याज और विलंब शुल्क",
+  "interestRate": "सालाना ब्याज (साधारण)",
+  "graceDays": "छूट अवधि",
+  "lateFee": "हर बकाया बिल पर विलंब शुल्क (₹)",
+  "interestHelp": "अगले बिल में जुड़ता है, सिर्फ़ बकाया शुल्क पर (ब्याज पर कभी नहीं)। महाराष्ट्र में अधिकतम 12% सालाना।",
+  "defaultersTitle": "बकाया",
+  "noDefaulters": "कोई बकाया बिल नहीं।",
+  "colOverdue": "बकाया",
+  "colOldestDue": "कब से देय",
+  "colDays": "दिन",
+  "colReminded": "पिछला रिमाइंडर",
+  "remind": "याद दिलाएँ",
+  "reminderQueued": "रिमाइंडर कतार में है। यह सुबह 9 से रात 8 बजे के बीच भेजा जाता है।",
+  "kpiCollection": "पिछले बिल की वसूली",
+  "kpiOutstanding": "बकाया रकम",
+  "kpiDefaulters": "बकाया वाले फ़्लैट",
+  "overdueSince": "{date} से बकाया"
 }

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'members/members_page.dart';
+import 'billing/arrears_section.dart';
 import 'billing/billing_page.dart';
 import 'members/gates_page.dart';
 import 'members/staff_page.dart';
@@ -34,7 +35,7 @@ class _ConsoleShellState extends ConsumerState<ConsoleShell> {
     ];
     final wide = MediaQuery.sizeOf(context).width >= 800;
     final body = switch (_section) {
-      0 => const _Dashboard(),
+      0 => _Dashboard(societyId: widget.membership.societyId),
       1 => BillingPage(societyId: widget.membership.societyId),
       2 => MembersPage(societyId: widget.membership.societyId),
       3 => StaffPage(societyId: widget.membership.societyId),
@@ -97,49 +98,23 @@ class _ConsoleShellState extends ConsumerState<ConsoleShell> {
   }
 }
 
-/// Committee dashboard (FR-PORT-01). Sample figures until the data layer exists.
+/// Committee dashboard (FR-PORT-01): collection and overdue dues from the
+/// ledger. (Helpdesk and visitor figures join when those pages are built.)
 class _Dashboard extends StatelessWidget {
-  const _Dashboard();
+  const _Dashboard({required this.societyId});
+  final String societyId;
 
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
-    final tiles = [
-      (t.collectionRate, '82%'),
-      (t.openTickets, '14'),
-      (t.visitorsToday, '236'),
-    ];
     return ListView(
       padding: const EdgeInsets.all(AanganSpace.xl),
       children: [
-        Text(t.adminDashboard,
-            style: Theme.of(context).textTheme.headlineSmall),
+        Text(t.adminDashboard, style: Theme.of(context).textTheme.headlineSmall),
         const SizedBox(height: AanganSpace.lg),
-        Wrap(
-          spacing: AanganSpace.lg,
-          runSpacing: AanganSpace.lg,
-          children: [
-            for (final (label, value) in tiles)
-              SizedBox(
-                width: 260,
-                child: Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(AanganSpace.lg),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(label,
-                            style: const TextStyle(color: AanganColors.ink2)),
-                        const SizedBox(height: AanganSpace.sm),
-                        Text(value,
-                            style: Theme.of(context).textTheme.headlineMedium),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-          ],
-        ),
+        DuesTiles(societyId: societyId),
+        const SizedBox(height: AanganSpace.xl),
+        DefaultersSection(societyId: societyId),
       ],
     );
   }

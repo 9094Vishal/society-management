@@ -1396,4 +1396,59 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get payStatusFailed => 'असफल';
+
+  @override
+  String get interestTitle => 'ब्याज और विलंब शुल्क';
+
+  @override
+  String get interestRate => 'सालाना ब्याज (साधारण)';
+
+  @override
+  String get graceDays => 'छूट अवधि';
+
+  @override
+  String get lateFee => 'हर बकाया बिल पर विलंब शुल्क (₹)';
+
+  @override
+  String get interestHelp =>
+      'अगले बिल में जुड़ता है, सिर्फ़ बकाया शुल्क पर (ब्याज पर कभी नहीं)। महाराष्ट्र में अधिकतम 12% सालाना।';
+
+  @override
+  String get defaultersTitle => 'बकाया';
+
+  @override
+  String get noDefaulters => 'कोई बकाया बिल नहीं।';
+
+  @override
+  String get colOverdue => 'बकाया';
+
+  @override
+  String get colOldestDue => 'कब से देय';
+
+  @override
+  String get colDays => 'दिन';
+
+  @override
+  String get colReminded => 'पिछला रिमाइंडर';
+
+  @override
+  String get remind => 'याद दिलाएँ';
+
+  @override
+  String get reminderQueued =>
+      'रिमाइंडर कतार में है। यह सुबह 9 से रात 8 बजे के बीच भेजा जाता है।';
+
+  @override
+  String get kpiCollection => 'पिछले बिल की वसूली';
+
+  @override
+  String get kpiOutstanding => 'बकाया रकम';
+
+  @override
+  String get kpiDefaulters => 'बकाया वाले फ़्लैट';
+
+  @override
+  String overdueSince(String date) {
+    return '$date से बकाया';
+  }
 }

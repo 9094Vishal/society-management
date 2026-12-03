@@ -16,7 +16,8 @@ abstract interface class BillingRepository {
   /// Creates when [BillingHead.id] is empty.
   Future<void> saveHead(String societyId, BillingHead head);
 
-  Future<List<BillLine>> preview(String societyId, int months);
+  /// Interest and late fees run up to [periodStart].
+  Future<List<BillLine>> preview(String societyId, int months, DateTime periodStart);
   Future<List<InvoiceRun>> runs(String societyId);
   Future<InvoiceRun> createRun(String societyId, {required DateTime periodStart, required int months, required DateTime dueDate});
   Future<void> issueRun(String runId);
@@ -30,6 +31,18 @@ abstract interface class BillingRepository {
 
   /// The flat's issued invoices with their lines, newest first.
   Future<List<Invoice>> invoices(String unitId);
+
+  Future<InterestSettings> interestSettings(String societyId);
+  Future<void> setInterestSettings(String societyId, InterestSettings settings);
+
+  /// Flats with overdue bills, longest overdue first.
+  Future<List<Defaulter>> defaulters(String societyId);
+
+  /// The last 12 issued bill runs, newest first.
+  Future<List<CollectionRun>> collection(String societyId);
+
+  /// Queues a reminder to the flat now (at most one a day per flat).
+  Future<void> remind(String unitId);
 }
 
 String _date(DateTime d) =>
@@ -72,8 +85,9 @@ class SupabaseBillingRepository implements BillingRepository {
       });
 
   @override
-  Future<List<BillLine>> preview(String societyId, int months) => _guard(() async {
-        final rows = await _db.rpc<List<dynamic>>('preview_invoice_run', params: {'p_society': societyId, 'p_months': months});
+  Future<List<BillLine>> preview(String societyId, int months, DateTime periodStart) => _guard(() async {
+        final rows = await _db.rpc<List<dynamic>>('preview_invoice_run',
+            params: {'p_society': societyId, 'p_months': months, 'p_period_start': _date(periodStart)});
         return rows.cast<Map<String, dynamic>>().map(BillLine.fromJson).toList();
       });
 
@@ -139,6 +153,61 @@ class SupabaseBillingRepository implements BillingRepository {
           .order('issue_date', ascending: false))
       .map(Invoice.fromJson)
       .toList());
+
+  @override
+  Future<InterestSettings> interestSettings(String societyId) => _guard(() async {
+        final r = await _db
+            .from('societies')
+            .select('interest_rate_bp, interest_grace_days, late_fee_paise')
+            .eq('id', societyId)
+            .single();
+        return InterestSettings(
+          rateBp: r['interest_rate_bp'] as int,
+          graceDays: r['interest_grace_days'] as int,
+          lateFeePaise: (r['late_fee_paise'] as num).toInt(),
+        );
+      });
+
+  @override
+  Future<void> setInterestSettings(String societyId, InterestSettings s) => _guard(() => _db.from('societies').update({
+        'interest_rate_bp': s.rateBp,
+        'interest_grace_days': s.graceDays,
+        'late_fee_paise': s.lateFeePaise,
+      }).eq('id', societyId));
+
+  @override
+  Future<List<Defaulter>> defaulters(String societyId) => _guard(() async {
+        final rows = await _db.rpc<List<dynamic>>('society_defaulters', params: {'p_society': societyId});
+        return [
+          for (final r in rows.cast<Map<String, dynamic>>())
+            Defaulter(
+              unitId: r['unit_id'] as String,
+              unitLabel: r['unit_label'] as String,
+              overduePaise: (r['overdue_paise'] as num).toInt(),
+              oldestDue: DateTime.parse(r['oldest_due'] as String),
+              daysOverdue: (r['days_overdue'] as num).toInt(),
+              overdueBills: (r['overdue_bills'] as num).toInt(),
+              lastReminded: r['last_reminded'] == null ? null : DateTime.parse(r['last_reminded'] as String).toLocal(),
+            ),
+        ];
+      });
+
+  @override
+  Future<List<CollectionRun>> collection(String societyId) => _guard(() async {
+        final rows = await _db.rpc<List<dynamic>>('society_collection', params: {'p_society': societyId});
+        return [
+          for (final r in rows.cast<Map<String, dynamic>>())
+            CollectionRun(
+              periodStart: DateTime.parse(r['period_start'] as String),
+              months: (r['months'] as num).toInt(),
+              billedPaise: (r['billed_paise'] as num).toInt(),
+              collectedPaise: (r['collected_paise'] as num).toInt(),
+            ),
+        ];
+      });
+
+  @override
+  Future<void> remind(String unitId) => _guard(() => _db.rpc<void>('queue_manual_reminder', params: {'p_unit': unitId}));
 }
 
 /// A flat as the demo billing sees it.
@@ -226,8 +295,10 @@ class DemoBillingRepository implements BillingRepository {
     }
   }
 
+  /// The demo leaves interest out of previews; the database computes it
+  /// (compute_arrears) and the database tests cover it.
   @override
-  Future<List<BillLine>> preview(String societyId, int months) async {
+  Future<List<BillLine>> preview(String societyId, int months, DateTime periodStart) async {
     final lines = <BillLine>[];
     final active = _heads.where((h) => h.active).toList()..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
     for (final u in _units()) {
@@ -269,7 +340,7 @@ class DemoBillingRepository implements BillingRepository {
         r.periodStart.isBefore(end) &&
         DateTime(r.periodStart.year, r.periodStart.month + r.months).isAfter(periodStart));
     if (clash) throw const SocietyRepositoryException('there is already a bill for part of this period');
-    final lines = (await preview(societyId, months)).where((l) => l.amountPaise != null).toList();
+    final lines = (await preview(societyId, months, periodStart)).where((l) => l.amountPaise != null).toList();
     if (lines.isEmpty) throw const SocietyRepositoryException('nothing to bill: add billing heads and flats first');
     final id = newUuid();
     final byUnit = <String, List<BillLine>>{};
@@ -414,6 +485,72 @@ class DemoBillingRepository implements BillingRepository {
 
   final Map<String, int> _paid = {};
   final Map<String, int> _credit = {};
+
+  InterestSettings _interest = const InterestSettings();
+  final Map<String, DateTime> _reminded = {};
+
+  /// For tests: what "today" is when working out who is overdue.
+  DateTime Function() today = DateTime.now;
+
+  @override
+  Future<InterestSettings> interestSettings(String societyId) async => _interest;
+
+  @override
+  Future<void> setInterestSettings(String societyId, InterestSettings s) async {
+    if (stateCode == 'MH' && s.rateBp > 1200) {
+      throw const SocietyRepositoryException('Maharashtra caps interest on arrears at 12% a year (simple)');
+    }
+    if (s.rateBp > 1800) throw const SocietyRepositoryException('interest above 18% a year is not allowed');
+    _interest = s;
+  }
+
+  @override
+  Future<List<Defaulter>> defaulters(String societyId) async {
+    final now = today();
+    final list = <Defaulter>[];
+    for (final u in _units()) {
+      final overdue = [
+        for (final i in _invoices[u.id] ?? const <Invoice>[])
+          if (i.status != 'paid' && i.dueDate.isBefore(DateTime(now.year, now.month, now.day))) i,
+      ];
+      if (overdue.isEmpty) continue;
+      final oldest = overdue.map((i) => i.dueDate).reduce((a, b) => a.isBefore(b) ? a : b);
+      list.add(Defaulter(
+        unitId: u.id,
+        unitLabel: u.label,
+        overduePaise: overdue.fold(0, (s, i) => s + i.totalPaise - (_paid[i.id] ?? 0)),
+        oldestDue: oldest,
+        daysOverdue: DateTime(now.year, now.month, now.day).difference(oldest).inDays,
+        overdueBills: overdue.length,
+        lastReminded: _reminded[u.id],
+      ));
+    }
+    return list..sort((a, b) => b.daysOverdue.compareTo(a.daysOverdue));
+  }
+
+  @override
+  Future<List<CollectionRun>> collection(String societyId) async => [
+        for (final r in _runs.where((r) => r.status == 'issued').toList()..sort((a, b) => b.periodStart.compareTo(a.periodStart)))
+          CollectionRun(
+            periodStart: r.periodStart,
+            months: r.months,
+            billedPaise: r.totalPaise,
+            collectedPaise: [
+              for (final list in _invoices.values)
+                for (final i in list)
+                  if (i.periodStart == r.periodStart && i.periodEnd == r.periodEnd) _paid[i.id] ?? 0,
+            ].fold(0, (a, b) => a + b),
+          ),
+      ];
+
+  @override
+  Future<void> remind(String unitId) async {
+    final last = _reminded[unitId];
+    if (last != null && DateTime.now().difference(last) < const Duration(hours: 24)) {
+      throw const SocietyRepositoryException('this flat was reminded in the last 24 hours');
+    }
+    _reminded[unitId] = DateTime.now();
+  }
 }
 
 final billingRepositoryProvider = Provider<BillingRepository>((ref) {

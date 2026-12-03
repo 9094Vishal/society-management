@@ -89,3 +89,22 @@ has been run yet (no Deno on the dev machine).
   values (..., 'acc_...', 'active');`
 - `tests/locate_error.mjs` applies migrations one by one and prints where the
   first one fails: handy when every test fails with a syntax error.
+
+## Dues reminders (sprint 8)
+
+Schedule the third job every 15 minutes, like the others:
+
+```sql
+select cron.schedule('dues-reminders', '*/15 * * * *', $$
+  select net.http_post(
+    url := 'https://<project-ref>.supabase.co/functions/v1/jobs?job=reminders',
+    headers := jsonb_build_object('x-cron-secret',
+      (select decrypted_secret from vault.decrypted_secrets where name = 'cron_secret')))
+$$);
+```
+
+The database queues each bill's reminders on the days set per society
+(default 3 days before, 1 and 7 days after the due date), sends each once,
+and holds them back outside 09:00–20:00 IST. SMS goes only to flats whose
+push did not arrive; it needs `MSG91_DUES_TEMPLATE_ID` (variables `society`,
+`flat`, `amount`, `due`).

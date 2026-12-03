@@ -1042,13 +1042,13 @@ test('billing heads need an account; Maharashtra caps non-occupancy at 10%', asy
 });
 
 test('the preview shows every flat\'s bill, and flags flats missing an area', async () => {
-  const lines = await as(s1ids.priya, () => rows(`select unit_label, head_name, amount_paise from preview_invoice_run($1, 3)`, [newSociety]));
+  const lines = await as(s1ids.priya, () => rows(`select unit_label, head_name, amount_paise from preview_invoice_run($1, 3, '2027-04-01')`, [newSociety]));
   const byFlat = (label) => Object.fromEntries(lines.filter((l) => l.unit_label === label).map((l) => [l.head_name, l.amount_paise && Number(l.amount_paise)]));
   // A-101: 875 x 3 = 2,625 a month; tenant, so 10% of (2,625 + 500) = 312.50 a month. Three months, rounded to the rupee.
   assert.deepEqual(byFlat('A-101'), { Maintenance: 787500, 'Sinking fund': 150000, 'Non-occupancy': 93800 });
   assert.deepEqual(byFlat('A-102'), { Maintenance: 810000, 'Sinking fund': 150000 });
   assert.deepEqual(byFlat('Shop 1'), { Maintenance: null, 'Sinking fund': 150000 });
-  await as(s1ids.meera, () => assert.rejects(db.query(`select * from preview_invoice_run($1, 3)`, [newSociety]), /only the committee/));
+  await as(s1ids.meera, () => assert.rejects(db.query(`select * from preview_invoice_run($1, 3, '2027-04-01')`, [newSociety]), /only the committee/));
 });
 
 test('a run is a draft until issued; residents do not see drafts; periods cannot overlap', async () => {
@@ -1265,4 +1265,127 @@ test('residents can ask whether online payment is set up; outsiders get no answe
   assert.equal((await as(s1ids.meera, () => one('select online_payment_ready($1) as r', [newSociety]))).r, true);
   assert.equal((await as(ids.asha, () => one('select online_payment_ready($1) as r', [ids.s1]))).r, false);
   assert.equal((await as(ids.asha, () => one('select online_payment_ready($1) as r', [newSociety]))).r, false);
+});
+
+// ---------------------------------------------------------------------------
+// Sprint 8: interest and late fees, defaulters, collection, reminders.
+// Sunrise Heights (GJ). A-102 has never paid: bills due 15 Apr and 15 Jul 2027.
+// ---------------------------------------------------------------------------
+const s8 = {};
+const DAY = 86400000;
+const days = (a, b) => Math.round((Date.parse(a) - Date.parse(b)) / DAY);
+
+/** Expected arrears per flat as of a date, worked out here from the bills (independent of the SQL). */
+async function expectedArrears(asOf, rateBp, graceDays, lateFee) {
+  const invs = await rows(`
+    select i.id, unit_label(i.unit_id) as flat, i.due_date::text as due, i.paid_paise::bigint as paid,
+           i.interest_charged_to::text as charged_to, i.late_fee_charged,
+           (select coalesce(sum(amount_paise), 0) from invoice_lines l where l.invoice_id = i.id and l.kind = 'charge')::bigint as charges
+    from invoices i where i.society_id = $1 and i.status in ('issued', 'partially_paid')`, [newSociety]);
+  const out = {};
+  for (const i of invs) {
+    const graceEnd = new Date(Date.parse(i.due) + graceDays * DAY).toISOString().slice(0, 10);
+    if (graceEnd >= asOf) continue;
+    const base = Math.max(0, Number(i.charges) - Number(i.paid));
+    if (base === 0) continue;
+    const from = i.charged_to && i.charged_to > graceEnd ? i.charged_to : graceEnd;
+    const f = (out[i.flat] ??= { interest: 0, late: 0 });
+    if (asOf > from) f.interest += Math.round((base * rateBp / 10000 * days(asOf, from) / 365) / 100) * 100;
+    if (!i.late_fee_charged) f.late += lateFee;
+  }
+  return out;
+}
+
+test('interest rules: Maharashtra 12% cap, 18% ceiling elsewhere, sensible reminders', async () => {
+  await as(ids.mgr, () => assert.rejects(db.query('update societies set interest_rate_bp = 1300 where id = $1', [ids.s1]), /Maharashtra caps interest/));
+  await as(s1ids.priya, () => assert.rejects(db.query('update societies set interest_rate_bp = 1900 where id = $1', [newSociety]), /above 18%/));
+  await as(s1ids.priya, () => assert.rejects(
+    db.query(`update societies set reminder_offsets = '{-3,90}' where id = $1`, [newSociety]), /30 days before and 60 days after/));
+  await commitAs(s1ids.priya, () => db.query(
+    'update societies set interest_rate_bp = 1200, interest_grace_days = 15, late_fee_paise = 10000 where id = $1', [newSociety]));
+});
+
+test('the preview adds simple interest and a late fee per overdue bill', async () => {
+  const lines = await as(s1ids.priya, () => rows(`select unit_label, head_name, amount_paise from preview_invoice_run($1, 1, '2027-10-01')`, [newSociety]));
+  const got = {};
+  for (const l of lines.filter((l) => l.head_name === 'Interest on arrears' || l.head_name === 'Late payment charge')) {
+    (got[l.unit_label] ??= { interest: 0, late: 0 })[l.head_name.startsWith('Interest') ? 'interest' : 'late'] = Number(l.amount_paise);
+  }
+  const want = await expectedArrears('2027-10-01', 1200, 15, 10000);
+  for (const f of Object.values(want)) {
+    if (!f.interest) delete f.interest;
+  }
+  for (const f of Object.values(got)) {
+    if (!f.interest) delete f.interest;
+  }
+  assert.deepEqual(got, want);
+  // A-102's April bill (9,600, due 15 Apr + 15 days grace) by 1 Oct: 154 days at 12% = 486.05 -> 486.
+  assert.ok(got['A-102'].interest >= 48600);
+  assert.equal(got['A-102'].late, 20000); // two overdue bills
+});
+
+test('issuing records what was charged, so the same days are never billed twice', async () => {
+  const run = await commitAs(s1ids.priya, () => one(`select * from create_invoice_run($1, '2027-10-01', 1, '2027-10-15')`, [newSociety]));
+  await as(s1ids.priya, () => assert.rejects(
+    db.query(`select create_invoice_run($1, '2027-12-01', 1, '2027-12-15')`, [newSociety]), /other draft bill first/));
+  await commitAs(s1ids.priya, () => db.query('select issue_invoice_run($1)', [run.id]));
+
+  await as(s1ids.priya, async () => {
+    const a102 = await one(`select id from invoices where run_id = $1 and unit_id = (select id from units where society_id = $2 and number = '102')`, [run.id, newSociety]);
+    const kinds = await rows(`select kind, description, interest_to::text as to from invoice_lines where invoice_id = $1 and kind <> 'charge' order by description`, [a102.id]);
+    assert.equal(kinds.filter((k) => k.kind === 'interest').length, 2);
+    assert.equal(kinds.filter((k) => k.kind === 'late_fee').length, 2);
+    assert.ok(kinds.find((k) => k.kind === 'interest').description.match(/^Interest on arrears, INV\/.+ \(\d+ days\)$/));
+    const april = await one(`select interest_charged_to::text as c, late_fee_charged as l from invoices where society_id = $1 and number like '%/0002'`, [newSociety]);
+    assert.deepEqual(april, { c: '2027-10-01', l: true });
+    // Interest and late fees are credited to 4200.
+    const credited = await one(`select coalesce(sum(l.credit_paise), 0)::bigint as c from journal_lines l join accounts a on a.id = l.account_id
+                                where a.society_id = $1 and a.code = '4200'`, [newSociety]);
+    assert.ok(Number(credited.c) > 0);
+  });
+
+  // A month later: only November's days, no second late fee for the same bills,
+  // and no interest on the interest lines of the October bill.
+  const want = await expectedArrears('2027-11-01', 1200, 15, 10000);
+  const lines = await as(s1ids.priya, () => rows(`select unit_label, head_name, amount_paise from preview_invoice_run($1, 1, '2027-11-01')`, [newSociety]));
+  const a102Interest = Number(lines.find((l) => l.unit_label === 'A-102' && l.head_name === 'Interest on arrears')?.amount_paise ?? 0);
+  assert.equal(a102Interest, want['A-102'].interest);
+  const a102Late = Number(lines.find((l) => l.unit_label === 'A-102' && l.head_name === 'Late payment charge')?.amount_paise ?? 0);
+  assert.equal(a102Late, 10000); // only the new October bill
+});
+
+test('defaulters and collection are for the committee', async () => {
+  const list = await as(s1ids.priya, () => rows(`select *, oldest_due::text as due from society_defaulters($1, '2027-11-01')`, [newSociety]));
+  const a102 = list.find((d) => d.unit_label === 'A-102');
+  assert.deepEqual([a102.due, a102.days_overdue, a102.overdue_bills], ['2027-04-15', 200, 3]);
+  assert.equal(list[0].unit_label, 'A-102'); // longest overdue first
+  await as(s1ids.meera, () => assert.rejects(db.query(`select * from society_defaulters($1)`, [newSociety]), /only the committee/));
+
+  const runs = await as(s1ids.priya, () => rows(`select period_start::text as p, billed_paise, collected_paise from society_collection($1)`, [newSociety]));
+  assert.deepEqual(runs.map((r) => r.p), ['2027-10-01', '2027-07-01', '2027-04-01']);
+  assert.ok(runs.every((r) => Number(r.collected_paise) <= Number(r.billed_paise)));
+});
+
+test('reminders go once per bill and offset, only in waking hours', async () => {
+  await db.query('delete from reminders');
+  const n1 = await asService(async () => Number((await one(`select queue_due_reminders('2027-07-12') as n`)).n));
+  assert.ok(n1 >= 1); // A-102's July bill, 3 days before it is due
+  assert.equal(await asService(async () => Number((await one(`select queue_due_reminders('2027-07-12') as n`)).n)), 0);
+
+  const today = (await one(`select (now() at time zone 'Asia/Kolkata')::date::text as d`)).d;
+  const night = `${today} 03:00:00+05:30`;
+  const morning = `${today} 11:00:00+05:30`;
+  assert.equal((await asService(() => rows('select * from take_reminders($1)', [night]))).length, 0);
+  const sent = await asService(() => rows('select * from take_reminders($1)', [morning]));
+  assert.ok(sent.some((r) => r.unit_label === 'A-102' && r.reason === 'upcoming' && Number(r.due_paise) > 0 && r.society_name === 'Sunrise Heights'));
+  assert.equal((await asService(() => rows('select * from take_reminders($1)', [morning]))).length, 0, 'sent once');
+
+  // By hand: not if the flat was reminded in the last day (it just was), committee only.
+  const a102 = await flat('102');
+  await as(s1ids.priya, () => assert.rejects(db.query('select queue_manual_reminder($1)', [a102]), /last 24 hours/));
+  await db.query('delete from reminders'); // a day later
+  await commitAs(s1ids.priya, () => db.query('select queue_manual_reminder($1)', [a102]));
+  await as(s1ids.priya, () => assert.rejects(db.query('select queue_manual_reminder($1)', [a102]), /last 24 hours/));
+  await as(s1ids.meera, () => assert.rejects(db.query('select queue_manual_reminder($1)', [a102]), /not found in your society/));
+  await as(s1ids.priya, () => assert.rejects(db.query(`select * from take_reminders()`), /permission denied/));
 });

@@ -2363,6 +2363,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Failed'**
   String get payStatusFailed;
+
+  /// No description provided for @interestTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Interest and late fees'**
+  String get interestTitle;
+
+  /// No description provided for @interestRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Interest a year (simple)'**
+  String get interestRate;
+
+  /// No description provided for @graceDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Grace period'**
+  String get graceDays;
+
+  /// No description provided for @lateFee.
+  ///
+  /// In en, this message translates to:
+  /// **'Late fee per overdue bill (₹)'**
+  String get lateFee;
+
+  /// No description provided for @interestHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Charged on the next bill, only on unpaid charges (never on interest). Maharashtra allows at most 12% a year.'**
+  String get interestHelp;
+
+  /// No description provided for @defaultersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue'**
+  String get defaultersTitle;
+
+  /// No description provided for @noDefaulters.
+  ///
+  /// In en, this message translates to:
+  /// **'No overdue bills.'**
+  String get noDefaulters;
+
+  /// No description provided for @colOverdue.
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue'**
+  String get colOverdue;
+
+  /// No description provided for @colOldestDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Due since'**
+  String get colOldestDue;
+
+  /// No description provided for @colDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Days'**
+  String get colDays;
+
+  /// No description provided for @colReminded.
+  ///
+  /// In en, this message translates to:
+  /// **'Last reminder'**
+  String get colReminded;
+
+  /// No description provided for @remind.
+  ///
+  /// In en, this message translates to:
+  /// **'Remind'**
+  String get remind;
+
+  /// No description provided for @reminderQueued.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder queued. It is sent between 9 am and 8 pm.'**
+  String get reminderQueued;
+
+  /// No description provided for @kpiCollection.
+  ///
+  /// In en, this message translates to:
+  /// **'Collected, last bill'**
+  String get kpiCollection;
+
+  /// No description provided for @kpiOutstanding.
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue dues'**
+  String get kpiOutstanding;
+
+  /// No description provided for @kpiDefaulters.
+  ///
+  /// In en, this message translates to:
+  /// **'Flats overdue'**
+  String get kpiDefaulters;
+
+  /// No description provided for @overdueSince.
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue since {date}'**
+  String overdueSince(String date);
 }
 
 class _AppLocalizationsDelegate

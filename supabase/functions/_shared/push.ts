@@ -49,7 +49,7 @@ async function accessToken(sa: ServiceAccount): Promise<string> {
  */
 export async function sendPush(
   tokens: string[],
-  message: { title: string; body: string; data: Record<string, string>; channel: 'gate' | 'alarm' },
+  message: { title: string; body: string; data: Record<string, string>; channel: 'gate' | 'alarm' | 'dues' },
 ): Promise<{ delivered: string[]; dead: string[] }> {
   const saFile = Deno.env.get('FCM_SERVICE_ACCOUNT');
   if (!saFile || tokens.length === 0) return { delivered: [], dead: [] };

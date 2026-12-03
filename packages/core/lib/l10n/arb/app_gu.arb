@@ -376,5 +376,22 @@
   "onlineStatusNotReady": "ઑનલાઇન ચુકવણી હજી શરૂ નથી. દરેક સોસાયટીનું પોતાનું મર્ચન્ટ ખાતું શરૂઆતમાં જોડવામાં આવે છે.",
   "payStatusPending": "બાકી",
   "payStatusCaptured": "મળ્યું",
-  "payStatusFailed": "નિષ્ફળ"
+  "payStatusFailed": "નિષ્ફળ",
+  "interestTitle": "વ્યાજ અને વિલંબ ફી",
+  "interestRate": "વાર્ષિક વ્યાજ (સાદું)",
+  "graceDays": "છૂટનો સમયગાળો",
+  "lateFee": "દરેક બાકી બિલ પર વિલંબ ફી (₹)",
+  "interestHelp": "આગલા બિલમાં લાગે છે, ફક્ત બાકી ચાર્જ પર (વ્યાજ પર ક્યારેય નહીં). મહારાષ્ટ્રમાં વધુમાં વધુ 12% વાર્ષિક.",
+  "defaultersTitle": "બાકી",
+  "noDefaulters": "કોઈ બાકી બિલ નથી.",
+  "colOverdue": "બાકી",
+  "colOldestDue": "ક્યારથી બાકી",
+  "colDays": "દિવસ",
+  "colReminded": "છેલ્લું રિમાઇન્ડર",
+  "remind": "યાદ અપાવો",
+  "reminderQueued": "રિમાઇન્ડર કતારમાં છે. તે સવારે 9 થી રાત્રે 8 વચ્ચે મોકલાય છે.",
+  "kpiCollection": "છેલ્લા બિલની વસૂલાત",
+  "kpiOutstanding": "બાકી રકમ",
+  "kpiDefaulters": "બાકીવાળા ફ્લેટ",
+  "overdueSince": "{date} થી બાકી"
 }

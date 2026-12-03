@@ -40,4 +40,29 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Pay dues'), findsOneWidget); // the payment flow is covered in pay_test.dart
   });
+
+  testWidgets('an overdue bill is flagged on the balance card', (tester) async {
+    tester.view.physicalSize = const Size(480, 1200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final billing = DemoBillingRepository();
+    await billing.oneOffInvoice('demo-unit',
+        description: 'Repairs', amountPaise: 50000, accountCode: '4100', dueDate: DateTime(2026, 1, 5));
+    await tester.pumpWidget(ProviderScope(
+      overrides: [
+        demoMembershipsProvider.overrideWithValue([demoMemberships.first]),
+        billingRepositoryProvider.overrideWithValue(billing),
+      ],
+      child: const AanganMobileApp(),
+    ));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('phone')), '9876543210');
+    await tester.tap(find.byKey(const Key('submit')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('otp')), '123456');
+    await tester.tap(find.byKey(const Key('submit')));
+    await tester.pumpAndSettle();
+    expect(tester.widget<Text>(find.byKey(const Key('overdue-since'))).data, startsWith('Overdue since'));
+    expect(tester.widget<Text>(find.byKey(const Key('overdue-since'))).data, contains('2026'));
+  });
 }

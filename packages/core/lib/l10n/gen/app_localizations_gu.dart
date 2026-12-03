@@ -1394,4 +1394,59 @@ class AppLocalizationsGu extends AppLocalizations {
 
   @override
   String get payStatusFailed => 'નિષ્ફળ';
+
+  @override
+  String get interestTitle => 'વ્યાજ અને વિલંબ ફી';
+
+  @override
+  String get interestRate => 'વાર્ષિક વ્યાજ (સાદું)';
+
+  @override
+  String get graceDays => 'છૂટનો સમયગાળો';
+
+  @override
+  String get lateFee => 'દરેક બાકી બિલ પર વિલંબ ફી (₹)';
+
+  @override
+  String get interestHelp =>
+      'આગલા બિલમાં લાગે છે, ફક્ત બાકી ચાર્જ પર (વ્યાજ પર ક્યારેય નહીં). મહારાષ્ટ્રમાં વધુમાં વધુ 12% વાર્ષિક.';
+
+  @override
+  String get defaultersTitle => 'બાકી';
+
+  @override
+  String get noDefaulters => 'કોઈ બાકી બિલ નથી.';
+
+  @override
+  String get colOverdue => 'બાકી';
+
+  @override
+  String get colOldestDue => 'ક્યારથી બાકી';
+
+  @override
+  String get colDays => 'દિવસ';
+
+  @override
+  String get colReminded => 'છેલ્લું રિમાઇન્ડર';
+
+  @override
+  String get remind => 'યાદ અપાવો';
+
+  @override
+  String get reminderQueued =>
+      'રિમાઇન્ડર કતારમાં છે. તે સવારે 9 થી રાત્રે 8 વચ્ચે મોકલાય છે.';
+
+  @override
+  String get kpiCollection => 'છેલ્લા બિલની વસૂલાત';
+
+  @override
+  String get kpiOutstanding => 'બાકી રકમ';
+
+  @override
+  String get kpiDefaulters => 'બાકીવાળા ફ્લેટ';
+
+  @override
+  String overdueSince(String date) {
+    return '$date થી બાકી';
+  }
 }

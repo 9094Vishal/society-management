@@ -30,7 +30,7 @@ void main() {
 
   test('preview follows the same rules as compute_bills', () async {
     final r = await withHeads();
-    final lines = await r.preview('s', 3);
+    final lines = await r.preview('s', 3, DateTime(2027, 4));
     Map<String, int?> flat(String label) =>
         {for (final l in lines.where((l) => l.unitLabel == label)) l.headName: l.amountPaise};
     expect(flat('A-101'), {'Maintenance': 787500, 'Sinking fund': 150000, 'Non-occupancy': 93800});

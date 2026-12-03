@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
+import 'arrears_section.dart';
 import 'payments_section.dart';
 
 final _headsProvider =
@@ -27,6 +28,8 @@ class BillingPage extends ConsumerWidget {
   final String societyId;
 
   void _refresh(WidgetRef ref) {
+    ref.invalidate(defaultersProvider(societyId));
+    ref.invalidate(collectionProvider(societyId));
     ref.invalidate(_headsProvider(societyId));
     ref.invalidate(_runsProvider(societyId));
     ref.invalidate(_balancesProvider(societyId));
@@ -97,6 +100,8 @@ class BillingPage extends ConsumerWidget {
                 ),
             ]),
           ),
+        const SizedBox(height: AanganSpace.md),
+        InterestCard(societyId: societyId),
         const SizedBox(height: AanganSpace.xl),
 
         // ---------------------------------------------------------- runs
@@ -124,7 +129,7 @@ class BillingPage extends ConsumerWidget {
               subtitle: Text([
                 r.status == 'draft' ? t.runDraft : t.runIssued,
                 t.runSummary(r.invoiceCount, formatInr(r.totalPaise)),
-                t.invoiceDue(MaterialLocalizations.of(context).formatMediumDate(r.dueDate)),
+                t.invoiceDue(DateFormat.yMMMd(Localizations.localeOf(context).toLanguageTag()).format(r.dueDate)),
               ].join(' · ')),
               trailing: r.status != 'draft'
                   ? const Icon(Icons.check_circle, color: AanganColors.success)
@@ -197,6 +202,8 @@ class BillingPage extends ConsumerWidget {
             ),
           ),
         ),
+        const SizedBox(height: AanganSpace.xl),
+        DefaultersSection(societyId: societyId),
         const SizedBox(height: AanganSpace.xl),
         PaymentsSection(societyId: societyId, flats: balances, onChanged: () => _refresh(ref)),
       ],
@@ -333,7 +340,7 @@ class _NewBillDialogState extends ConsumerState<_NewBillDialog> {
   Future<void> _loadPreview() async {
     setState(() => _busy = true);
     try {
-      final lines = await ref.read(billingRepositoryProvider).preview(widget.societyId, _period);
+      final lines = await ref.read(billingRepositoryProvider).preview(widget.societyId, _period, _start);
       setState(() => _preview = lines);
     } on SocietyRepositoryException catch (e) {
       setState(() => _error = e.message);
@@ -398,7 +405,7 @@ class _NewBillDialogState extends ConsumerState<_NewBillDialog> {
           decoration: InputDecoration(labelText: t.dueDate),
           items: [
             for (final d in const [5, 10, 15, 20, 28])
-              DropdownMenuItem(value: d, child: Text(MaterialLocalizations.of(context).formatMediumDate(DateTime(_start.year, _start.month, d)))),
+              DropdownMenuItem(value: d, child: Text(DateFormat.yMMMd(Localizations.localeOf(context).toLanguageTag()).format(DateTime(_start.year, _start.month, d)))),
           ],
           onChanged: (v) => setState(() => _dueDay = v ?? 15),
         ),

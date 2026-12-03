@@ -878,5 +878,29 @@
   "onlineStatusNotReady": "Online payment is not set up yet. Each society's own merchant account is connected during onboarding.",
   "payStatusPending": "Pending",
   "payStatusCaptured": "Received",
-  "payStatusFailed": "Failed"
+  "payStatusFailed": "Failed",
+  "interestTitle": "Interest and late fees",
+  "interestRate": "Interest a year (simple)",
+  "graceDays": "Grace period",
+  "lateFee": "Late fee per overdue bill (₹)",
+  "interestHelp": "Charged on the next bill, only on unpaid charges (never on interest). Maharashtra allows at most 12% a year.",
+  "defaultersTitle": "Overdue",
+  "noDefaulters": "No overdue bills.",
+  "colOverdue": "Overdue",
+  "colOldestDue": "Due since",
+  "colDays": "Days",
+  "colReminded": "Last reminder",
+  "remind": "Remind",
+  "reminderQueued": "Reminder queued. It is sent between 9 am and 8 pm.",
+  "kpiCollection": "Collected, last bill",
+  "kpiOutstanding": "Overdue dues",
+  "kpiDefaulters": "Flats overdue",
+  "overdueSince": "Overdue since {date}",
+  "@overdueSince": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  }
 }
