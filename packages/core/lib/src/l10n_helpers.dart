@@ -3,6 +3,7 @@ import 'models/flat.dart';
 import 'models/gates.dart';
 import 'models/passes.dart';
 import 'models/roles.dart';
+import 'data/payment_repository.dart';
 import 'models/visit.dart';
 
 extension AanganLabels on AppLocalizations {
@@ -98,5 +99,22 @@ extension GateLabels on AppLocalizations {
         GateRefusal.closed => gateRefusedClosed(gate.name),
         GateRefusal.kind => gateRefusedKind(gate.name, kind == null ? '' : visitKindName(kind)),
         GateRefusal.vehicles => gateRefusedVehicles(gate.name),
+      };
+}
+
+extension PaymentLabels on AppLocalizations {
+  String payMethodName(PayMethod m) => switch (m) {
+        PayMethod.upi => methodUpi,
+        PayMethod.card => methodCard,
+        PayMethod.netbanking => methodNetbanking,
+        PayMethod.cash => methodCash,
+        PayMethod.cheque => methodCheque,
+        PayMethod.bankTransfer => methodBankTransfer,
+      };
+
+  String payStatusName(String status) => switch (status) {
+        'captured' => payStatusCaptured,
+        'failed' => payStatusFailed,
+        _ => payStatusPending,
       };
 }

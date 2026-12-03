@@ -76,6 +76,14 @@ decisions; Claude proposed the MVP split on request.
   (receivable per flat, each head to its income or fund account), one-off
   charges, dues per flat for the committee, and the resident Dues tab with
   real balance and bills. Admin console has a Billing page.
+- **Sprint 7 built early (3 Dec 2026):** online payment through Razorpay
+  Payment Links on each society's own merchant account (we never hold money),
+  fee shown first (UPI never surcharged; card/net-banking fee chosen by the
+  society), part payments and advances, signed webhook recording each payment
+  once with a receipt (RCP/2026-27/0001), ledger posting (bank or cash; fees
+  the society absorbs to 5500 bank charges), settlement of the oldest bills
+  first, advances used by the next bill, and office entry of cash, cheque and
+  bank transfers. Waiting on a Razorpay (or Cashfree) sandbox to run it.
 - **Watch:** one mobile test run failed once (13 of 14) and could not be
   reproduced in 16 reruns. If it recurs, capture the output with
   `flutter test --reporter expanded`.
@@ -87,8 +95,8 @@ decisions; Claude proposed the MVP split on request.
   once the brand is decided. Register Android app `com.aangan.aangan_mobile`
   and iOS app `com.aangan.aanganMobile` (these ids are permanent once the app
   is published, so rename them first if the brand changes).
-- **Next: Sprint 7** — online payment (payment aggregator sandbox), webhook,
-  receipts, allocation to invoices. Needs a Razorpay or Cashfree sandbox key.
+- **Next: Sprint 8** — interest and late fees (Maharashtra 12% cap), reminders,
+  defaulter list. See the sprint table in docs/mvp-scope.md.
 
 Long-lead items to start in parallel (see docs/mvp-scope.md): TRAI DLT SMS
 sender ID, Razorpay/Cashfree sandbox, Play/Apple developer accounts (D-U-N-S),

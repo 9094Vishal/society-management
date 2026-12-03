@@ -25,3 +25,4 @@ export 'src/data/gate_offline.dart';
 export 'src/models/gates.dart';
 export 'src/data/billing_repository.dart';
 export 'src/models/billing.dart';
+export 'src/data/payment_repository.dart';

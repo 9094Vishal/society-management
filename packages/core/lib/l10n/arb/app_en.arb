@@ -800,5 +800,83 @@
       }
     }
   },
-  "payComingSoon": "Online payment is coming soon. Pay the society office for now."
+  "payComingSoon": "Online payment is coming soon. Pay the society office for now.",
+  "payTitle": "Pay dues",
+  "payAmount": "Amount to pay (₹)",
+  "payAmountHelp": "You can pay part, or more as an advance.",
+  "methodUpi": "UPI",
+  "methodCard": "Card",
+  "methodNetbanking": "Net banking",
+  "methodCash": "Cash",
+  "methodCheque": "Cheque",
+  "methodBankTransfer": "Bank transfer",
+  "feeLine": "Fee {amount}",
+  "@feeLine": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "noFee": "No fee",
+  "payTotal": "Pay {amount}",
+  "@payTotal": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "paymentWaiting": "Complete the payment on the page that opened. This screen updates by itself.",
+  "paymentDone": "Payment received",
+  "receiptNumber": "Receipt {number}",
+  "@receiptNumber": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "paymentFailed": "The payment did not go through: {reason}",
+  "@paymentFailed": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "demoConfirmPayment": "Demo: mark as paid",
+  "onlineNotReady": "Online payment is not set up for this society yet. Pay the society office.",
+  "done": "Done",
+  "paymentsTitle": "Payments",
+  "noPayments": "No payments yet.",
+  "recordPayment": "Record payment",
+  "referenceLabel": "Cheque number or reference",
+  "receivedOn": "Received on",
+  "paymentRecorded": "Receipt {number} recorded.",
+  "@paymentRecorded": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "feeSettingsTitle": "Online payment fees",
+  "feeSettingsHelp": "Fees residents pay on top. UPI is always free.",
+  "cardFee": "Card fee",
+  "netbankingFee": "Net banking fee",
+  "feeNone": "None (society pays)",
+  "percentValue": "{value}%",
+  "@percentValue": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "onlineStatusReady": "Online payment is set up.",
+  "onlineStatusNotReady": "Online payment is not set up yet. Each society's own merchant account is connected during onboarding.",
+  "payStatusPending": "Pending",
+  "payStatusCaptured": "Received",
+  "payStatusFailed": "Failed"
 }

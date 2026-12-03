@@ -1269,4 +1269,129 @@ class AppLocalizationsGu extends AppLocalizations {
   @override
   String get payComingSoon =>
       'ઑનલાઇન ચુકવણી ટૂંક સમયમાં આવી રહી છે. હાલ સોસાયટી ઓફિસમાં ચૂકવો.';
+
+  @override
+  String get payTitle => 'બાકી ચૂકવો';
+
+  @override
+  String get payAmount => 'ચૂકવવાની રકમ (₹)';
+
+  @override
+  String get payAmountHelp =>
+      'તમે થોડો ભાગ, અથવા એડવાન્સ તરીકે વધુ પણ ચૂકવી શકો છો.';
+
+  @override
+  String get methodUpi => 'UPI';
+
+  @override
+  String get methodCard => 'કાર્ડ';
+
+  @override
+  String get methodNetbanking => 'નેટ બેંકિંગ';
+
+  @override
+  String get methodCash => 'રોકડ';
+
+  @override
+  String get methodCheque => 'ચેક';
+
+  @override
+  String get methodBankTransfer => 'બેંક ટ્રાન્સફર';
+
+  @override
+  String feeLine(String amount) {
+    return 'ફી $amount';
+  }
+
+  @override
+  String get noFee => 'કોઈ ફી નથી';
+
+  @override
+  String payTotal(String amount) {
+    return '$amount ચૂકવો';
+  }
+
+  @override
+  String get paymentWaiting =>
+      'ખુલેલા પેજ પર ચુકવણી પૂર્ણ કરો. આ સ્ક્રીન આપમેળે અપડેટ થશે.';
+
+  @override
+  String get paymentDone => 'ચુકવણી મળી ગઈ';
+
+  @override
+  String receiptNumber(String number) {
+    return 'રસીદ $number';
+  }
+
+  @override
+  String paymentFailed(String reason) {
+    return 'ચુકવણી થઈ નહીં: $reason';
+  }
+
+  @override
+  String get demoConfirmPayment => 'ડેમો: ચૂકવ્યું ગણો';
+
+  @override
+  String get onlineNotReady =>
+      'આ સોસાયટીમાં હજી ઑનલાઇન ચુકવણી શરૂ થઈ નથી. સોસાયટી ઓફિસમાં ચૂકવો.';
+
+  @override
+  String get done => 'થઈ ગયું';
+
+  @override
+  String get paymentsTitle => 'ચુકવણીઓ';
+
+  @override
+  String get noPayments => 'હજી કોઈ ચુકવણી નથી.';
+
+  @override
+  String get recordPayment => 'ચુકવણી નોંધો';
+
+  @override
+  String get referenceLabel => 'ચેક નંબર અથવા સંદર્ભ';
+
+  @override
+  String get receivedOn => 'મળ્યાની તારીખ';
+
+  @override
+  String paymentRecorded(String number) {
+    return 'રસીદ $number નોંધાઈ.';
+  }
+
+  @override
+  String get feeSettingsTitle => 'ઑનલાઇન ચુકવણી ફી';
+
+  @override
+  String get feeSettingsHelp =>
+      'રહેવાસીઓ ઉપરથી ચૂકવશે તે ફી. UPI હંમેશા મફત છે.';
+
+  @override
+  String get cardFee => 'કાર્ડ ફી';
+
+  @override
+  String get netbankingFee => 'નેટ બેંકિંગ ફી';
+
+  @override
+  String get feeNone => 'નહીં (સોસાયટી ચૂકવશે)';
+
+  @override
+  String percentValue(String value) {
+    return '$value%';
+  }
+
+  @override
+  String get onlineStatusReady => 'ઑનલાઇન ચુકવણી શરૂ છે.';
+
+  @override
+  String get onlineStatusNotReady =>
+      'ઑનલાઇન ચુકવણી હજી શરૂ નથી. દરેક સોસાયટીનું પોતાનું મર્ચન્ટ ખાતું શરૂઆતમાં જોડવામાં આવે છે.';
+
+  @override
+  String get payStatusPending => 'બાકી';
+
+  @override
+  String get payStatusCaptured => 'મળ્યું';
+
+  @override
+  String get payStatusFailed => 'નિષ્ફળ';
 }

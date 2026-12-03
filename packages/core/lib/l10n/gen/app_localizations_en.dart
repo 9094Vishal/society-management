@@ -1269,4 +1269,128 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get payComingSoon =>
       'Online payment is coming soon. Pay the society office for now.';
+
+  @override
+  String get payTitle => 'Pay dues';
+
+  @override
+  String get payAmount => 'Amount to pay (₹)';
+
+  @override
+  String get payAmountHelp => 'You can pay part, or more as an advance.';
+
+  @override
+  String get methodUpi => 'UPI';
+
+  @override
+  String get methodCard => 'Card';
+
+  @override
+  String get methodNetbanking => 'Net banking';
+
+  @override
+  String get methodCash => 'Cash';
+
+  @override
+  String get methodCheque => 'Cheque';
+
+  @override
+  String get methodBankTransfer => 'Bank transfer';
+
+  @override
+  String feeLine(String amount) {
+    return 'Fee $amount';
+  }
+
+  @override
+  String get noFee => 'No fee';
+
+  @override
+  String payTotal(String amount) {
+    return 'Pay $amount';
+  }
+
+  @override
+  String get paymentWaiting =>
+      'Complete the payment on the page that opened. This screen updates by itself.';
+
+  @override
+  String get paymentDone => 'Payment received';
+
+  @override
+  String receiptNumber(String number) {
+    return 'Receipt $number';
+  }
+
+  @override
+  String paymentFailed(String reason) {
+    return 'The payment did not go through: $reason';
+  }
+
+  @override
+  String get demoConfirmPayment => 'Demo: mark as paid';
+
+  @override
+  String get onlineNotReady =>
+      'Online payment is not set up for this society yet. Pay the society office.';
+
+  @override
+  String get done => 'Done';
+
+  @override
+  String get paymentsTitle => 'Payments';
+
+  @override
+  String get noPayments => 'No payments yet.';
+
+  @override
+  String get recordPayment => 'Record payment';
+
+  @override
+  String get referenceLabel => 'Cheque number or reference';
+
+  @override
+  String get receivedOn => 'Received on';
+
+  @override
+  String paymentRecorded(String number) {
+    return 'Receipt $number recorded.';
+  }
+
+  @override
+  String get feeSettingsTitle => 'Online payment fees';
+
+  @override
+  String get feeSettingsHelp =>
+      'Fees residents pay on top. UPI is always free.';
+
+  @override
+  String get cardFee => 'Card fee';
+
+  @override
+  String get netbankingFee => 'Net banking fee';
+
+  @override
+  String get feeNone => 'None (society pays)';
+
+  @override
+  String percentValue(String value) {
+    return '$value%';
+  }
+
+  @override
+  String get onlineStatusReady => 'Online payment is set up.';
+
+  @override
+  String get onlineStatusNotReady =>
+      'Online payment is not set up yet. Each society\'s own merchant account is connected during onboarding.';
+
+  @override
+  String get payStatusPending => 'Pending';
+
+  @override
+  String get payStatusCaptured => 'Received';
+
+  @override
+  String get payStatusFailed => 'Failed';
 }

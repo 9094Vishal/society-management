@@ -381,6 +381,39 @@ class DemoBillingRepository implements BillingRepository {
 
   @override
   Future<List<Invoice>> invoices(String unitId) async => List.of(_invoices[unitId] ?? const []);
+
+  String? labelOf(String unitId) => _units().where((u) => u.id == unitId).firstOrNull?.label;
+
+  /// A captured payment: lower the dues and settle the oldest bills first,
+  /// like apply_credits in the database.
+  void applyDemoPayment(String unitId, int amountPaise) {
+    _balance[unitId] = (_balance[unitId] ?? 0) - amountPaise;
+    var left = amountPaise + (_credit[unitId] ?? 0);
+    final list = _invoices[unitId] ?? [];
+    for (var i = list.length - 1; i >= 0 && left > 0; i--) {
+      final inv = list[i];
+      if (inv.status == 'paid') continue;
+      final owed = inv.totalPaise - (_paid[inv.id] ?? 0);
+      final take = left < owed ? left : owed;
+      _paid[inv.id] = (_paid[inv.id] ?? 0) + take;
+      left -= take;
+      list[i] = Invoice(
+        id: inv.id,
+        number: inv.number,
+        periodStart: inv.periodStart,
+        periodEnd: inv.periodEnd,
+        issueDate: inv.issueDate,
+        dueDate: inv.dueDate,
+        totalPaise: inv.totalPaise,
+        status: _paid[inv.id]! >= inv.totalPaise ? 'paid' : 'partially_paid',
+        lines: inv.lines,
+      );
+    }
+    _credit[unitId] = left;
+  }
+
+  final Map<String, int> _paid = {};
+  final Map<String, int> _credit = {};
 }
 
 final billingRepositoryProvider = Provider<BillingRepository>((ref) {

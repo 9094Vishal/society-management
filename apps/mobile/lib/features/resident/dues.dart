@@ -2,6 +2,8 @@ import 'package:aangan_core/aangan_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'pay_screen.dart';
+
 final unitBalanceProvider =
     FutureProvider.autoDispose.family<int, String>((ref, unitId) => ref.watch(billingRepositoryProvider).unitBalance(unitId));
 
@@ -37,10 +39,13 @@ class BalanceCard extends ConsumerWidget {
             const SizedBox(height: AanganSpace.md),
             FilledButton(
               key: const Key('pay-now'),
-              // Online payment arrives in sprint 7 (FR-BILL-04).
-              onPressed: () => ScaffoldMessenger.of(context)
-                ..hideCurrentSnackBar()
-                ..showSnackBar(SnackBar(content: Text(t.payComingSoon))),
+              onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                builder: (_) => PayScreen(
+                  unitId: unitId,
+                  societyId: ref.read(activeMembershipProvider)!.societyId,
+                  duePaise: balance!,
+                ),
+              )),
               child: Text(t.payNow),
             ),
           ],
@@ -63,6 +68,7 @@ class DuesTab extends ConsumerWidget {
       onRefresh: () async {
         ref.invalidate(unitBalanceProvider(unitId));
         ref.invalidate(unitInvoicesProvider(unitId));
+        ref.invalidate(unitPaymentsProvider(unitId));
       },
       child: ListView(
         padding: const EdgeInsets.all(AanganSpace.lg),
@@ -93,6 +99,7 @@ class DuesTab extends ConsumerWidget {
             AsyncError() => Text(t.loadFailed),
             _ => const LinearProgressIndicator(),
           },
+          PaymentHistory(unitId: unitId),
         ],
       ),
     );

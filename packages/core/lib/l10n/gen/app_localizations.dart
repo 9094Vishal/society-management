@@ -2147,6 +2147,222 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Online payment is coming soon. Pay the society office for now.'**
   String get payComingSoon;
+
+  /// No description provided for @payTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay dues'**
+  String get payTitle;
+
+  /// No description provided for @payAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount to pay (₹)'**
+  String get payAmount;
+
+  /// No description provided for @payAmountHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'You can pay part, or more as an advance.'**
+  String get payAmountHelp;
+
+  /// No description provided for @methodUpi.
+  ///
+  /// In en, this message translates to:
+  /// **'UPI'**
+  String get methodUpi;
+
+  /// No description provided for @methodCard.
+  ///
+  /// In en, this message translates to:
+  /// **'Card'**
+  String get methodCard;
+
+  /// No description provided for @methodNetbanking.
+  ///
+  /// In en, this message translates to:
+  /// **'Net banking'**
+  String get methodNetbanking;
+
+  /// No description provided for @methodCash.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash'**
+  String get methodCash;
+
+  /// No description provided for @methodCheque.
+  ///
+  /// In en, this message translates to:
+  /// **'Cheque'**
+  String get methodCheque;
+
+  /// No description provided for @methodBankTransfer.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank transfer'**
+  String get methodBankTransfer;
+
+  /// No description provided for @feeLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Fee {amount}'**
+  String feeLine(String amount);
+
+  /// No description provided for @noFee.
+  ///
+  /// In en, this message translates to:
+  /// **'No fee'**
+  String get noFee;
+
+  /// No description provided for @payTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay {amount}'**
+  String payTotal(String amount);
+
+  /// No description provided for @paymentWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete the payment on the page that opened. This screen updates by itself.'**
+  String get paymentWaiting;
+
+  /// No description provided for @paymentDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment received'**
+  String get paymentDone;
+
+  /// No description provided for @receiptNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt {number}'**
+  String receiptNumber(String number);
+
+  /// No description provided for @paymentFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The payment did not go through: {reason}'**
+  String paymentFailed(String reason);
+
+  /// No description provided for @demoConfirmPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo: mark as paid'**
+  String get demoConfirmPayment;
+
+  /// No description provided for @onlineNotReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Online payment is not set up for this society yet. Pay the society office.'**
+  String get onlineNotReady;
+
+  /// No description provided for @done.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get done;
+
+  /// No description provided for @paymentsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Payments'**
+  String get paymentsTitle;
+
+  /// No description provided for @noPayments.
+  ///
+  /// In en, this message translates to:
+  /// **'No payments yet.'**
+  String get noPayments;
+
+  /// No description provided for @recordPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Record payment'**
+  String get recordPayment;
+
+  /// No description provided for @referenceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cheque number or reference'**
+  String get referenceLabel;
+
+  /// No description provided for @receivedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Received on'**
+  String get receivedOn;
+
+  /// No description provided for @paymentRecorded.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt {number} recorded.'**
+  String paymentRecorded(String number);
+
+  /// No description provided for @feeSettingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Online payment fees'**
+  String get feeSettingsTitle;
+
+  /// No description provided for @feeSettingsHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Fees residents pay on top. UPI is always free.'**
+  String get feeSettingsHelp;
+
+  /// No description provided for @cardFee.
+  ///
+  /// In en, this message translates to:
+  /// **'Card fee'**
+  String get cardFee;
+
+  /// No description provided for @netbankingFee.
+  ///
+  /// In en, this message translates to:
+  /// **'Net banking fee'**
+  String get netbankingFee;
+
+  /// No description provided for @feeNone.
+  ///
+  /// In en, this message translates to:
+  /// **'None (society pays)'**
+  String get feeNone;
+
+  /// No description provided for @percentValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{value}%'**
+  String percentValue(String value);
+
+  /// No description provided for @onlineStatusReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Online payment is set up.'**
+  String get onlineStatusReady;
+
+  /// No description provided for @onlineStatusNotReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Online payment is not set up yet. Each society\'s own merchant account is connected during onboarding.'**
+  String get onlineStatusNotReady;
+
+  /// No description provided for @payStatusPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get payStatusPending;
+
+  /// No description provided for @payStatusCaptured.
+  ///
+  /// In en, this message translates to:
+  /// **'Received'**
+  String get payStatusCaptured;
+
+  /// No description provided for @payStatusFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed'**
+  String get payStatusFailed;
 }
 
 class _AppLocalizationsDelegate

@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
+import 'payments_section.dart';
+
 final _headsProvider =
     FutureProvider.family<List<BillingHead>, String>((ref, s) => ref.watch(billingRepositoryProvider).heads(s));
 final _accountsProvider =
@@ -195,6 +197,8 @@ class BillingPage extends ConsumerWidget {
             ),
           ),
         ),
+        const SizedBox(height: AanganSpace.xl),
+        PaymentsSection(societyId: societyId, flats: balances, onChanged: () => _refresh(ref)),
       ],
     );
   }

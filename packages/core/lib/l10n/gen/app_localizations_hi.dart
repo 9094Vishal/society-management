@@ -1271,4 +1271,129 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get payComingSoon =>
       'ऑनलाइन भुगतान जल्द आ रहा है। अभी सोसाइटी ऑफ़िस में भुगतान करें।';
+
+  @override
+  String get payTitle => 'बकाया चुकाएँ';
+
+  @override
+  String get payAmount => 'चुकाने की रकम (₹)';
+
+  @override
+  String get payAmountHelp =>
+      'आप कुछ हिस्सा, या अग्रिम के रूप में ज़्यादा भी चुका सकते हैं।';
+
+  @override
+  String get methodUpi => 'UPI';
+
+  @override
+  String get methodCard => 'कार्ड';
+
+  @override
+  String get methodNetbanking => 'नेट बैंकिंग';
+
+  @override
+  String get methodCash => 'नकद';
+
+  @override
+  String get methodCheque => 'चेक';
+
+  @override
+  String get methodBankTransfer => 'बैंक ट्रांसफ़र';
+
+  @override
+  String feeLine(String amount) {
+    return 'शुल्क $amount';
+  }
+
+  @override
+  String get noFee => 'कोई शुल्क नहीं';
+
+  @override
+  String payTotal(String amount) {
+    return '$amount चुकाएँ';
+  }
+
+  @override
+  String get paymentWaiting =>
+      'खुले हुए पेज पर भुगतान पूरा करें। यह स्क्रीन अपने आप अपडेट होगी।';
+
+  @override
+  String get paymentDone => 'भुगतान मिल गया';
+
+  @override
+  String receiptNumber(String number) {
+    return 'रसीद $number';
+  }
+
+  @override
+  String paymentFailed(String reason) {
+    return 'भुगतान नहीं हो सका: $reason';
+  }
+
+  @override
+  String get demoConfirmPayment => 'डेमो: भुगतान हुआ मानें';
+
+  @override
+  String get onlineNotReady =>
+      'इस सोसाइटी में अभी ऑनलाइन भुगतान शुरू नहीं हुआ है। सोसाइटी ऑफ़िस में भुगतान करें।';
+
+  @override
+  String get done => 'हो गया';
+
+  @override
+  String get paymentsTitle => 'भुगतान';
+
+  @override
+  String get noPayments => 'अभी कोई भुगतान नहीं।';
+
+  @override
+  String get recordPayment => 'भुगतान दर्ज करें';
+
+  @override
+  String get referenceLabel => 'चेक नंबर या संदर्भ';
+
+  @override
+  String get receivedOn => 'प्राप्ति की तारीख';
+
+  @override
+  String paymentRecorded(String number) {
+    return 'रसीद $number दर्ज हुई।';
+  }
+
+  @override
+  String get feeSettingsTitle => 'ऑनलाइन भुगतान शुल्क';
+
+  @override
+  String get feeSettingsHelp =>
+      'निवासी ऊपर से जो शुल्क देंगे। UPI हमेशा मुफ़्त है।';
+
+  @override
+  String get cardFee => 'कार्ड शुल्क';
+
+  @override
+  String get netbankingFee => 'नेट बैंकिंग शुल्क';
+
+  @override
+  String get feeNone => 'नहीं (सोसाइटी देगी)';
+
+  @override
+  String percentValue(String value) {
+    return '$value%';
+  }
+
+  @override
+  String get onlineStatusReady => 'ऑनलाइन भुगतान शुरू है।';
+
+  @override
+  String get onlineStatusNotReady =>
+      'ऑनलाइन भुगतान अभी शुरू नहीं है। हर सोसाइटी का अपना मर्चेंट खाता शुरुआत में जोड़ा जाता है।';
+
+  @override
+  String get payStatusPending => 'बाकी';
+
+  @override
+  String get payStatusCaptured => 'प्राप्त';
+
+  @override
+  String get payStatusFailed => 'असफल';
 }

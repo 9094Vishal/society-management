@@ -69,3 +69,23 @@ Shared SMS code is in `functions/_shared/sms.ts`.
 
 Shared push code is in `functions/_shared/push.ts`. None of the functions
 has been run yet (no Deno on the dev machine).
+
+## Payments (sprint 7)
+
+- `functions/create-payment`: the resident's app calls it. The database
+  (`start_online_payment`) checks the flat, the amount and that the society's
+  own merchant account is active, and works out the fee; the function then
+  creates a Razorpay Payment Link on that account. Secrets: `RAZORPAY_KEY_ID`,
+  `RAZORPAY_KEY_SECRET`, `PAYMENT_RETURN_URL`.
+- `functions/payment-webhook`: Razorpay calls it. Deploy with `--no-verify-jwt`
+  and set `RAZORPAY_WEBHOOK_SECRET`; bodies without a valid signature are
+  refused. Subscribe to `payment_link.paid`, `payment_link.expired` and
+  `payment_link.cancelled`.
+- Everything Razorpay-specific is in `functions/_shared/razorpay.ts`; moving to
+  Cashfree means replacing that file. Its signature check and event parsing are
+  tested (`tests/razorpay.test.mjs`); the HTTP call has not been run.
+- Each society's merchant account is set during onboarding (service role):
+  `insert into payment_accounts (society_id, merchant_account_id, status)
+  values (..., 'acc_...', 'active');`
+- `tests/locate_error.mjs` applies migrations one by one and prints where the
+  first one fails: handy when every test fails with a syntax error.

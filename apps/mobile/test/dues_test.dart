@@ -37,7 +37,7 @@ void main() {
     expect(find.text('Sinking fund'), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('pay-now')));
-    await tester.pump();
-    expect(find.textContaining('Online payment is coming soon'), findsOneWidget);
+    await tester.pumpAndSettle();
+    expect(find.text('Pay dues'), findsOneWidget); // the payment flow is covered in pay_test.dart
   });
 }

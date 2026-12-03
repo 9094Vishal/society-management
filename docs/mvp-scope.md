@@ -71,7 +71,7 @@ NFR-26 (insert-only ledger, tested).
 | 4 | 1 – 12 Mar | Pre-approval codes, deliveries, daily help, guard offline mode (**built early, 26 Nov 2026**; QR scanning and face/card entry later) |
 | 5 | 15 – 26 Mar | Vehicles, SOS, retention job, multiple gates (**built early, 3 Dec 2026**, plus the NFR-06 SMS fallback job) |
 | 6 | 29 Mar – 9 Apr | Billing heads, invoice runs, ledger posting (**built early, 3 Dec 2026**; GST invoices and credit notes in the launch release) |
-| 7 | 12 – 23 Apr | Online payment (sandbox), webhook, receipts, allocation |
+| 7 | 12 – 23 Apr | Online payment (sandbox), webhook, receipts, allocation (**built early, 3 Dec 2026**; not yet run against a real sandbox) |
 | 8 | 26 Apr – 7 May | Interest and late fees, reminders, defaulter list, cash and cheque entry |
 | 9 | 10 – 21 May | Notices, emergency broadcast, helpdesk |
 | 10 | 24 May – 4 Jun | Committee dashboard, exports, privacy centre, audit-log view |

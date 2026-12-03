@@ -299,7 +299,7 @@ test('create_society makes the caller admin, with a main gate and a chart of acc
     const [m] = await rows('select society_name, role, unit_label from my_memberships');
     assert.deepEqual(m, { society_name: 'Sunrise Heights', role: 'admin', unit_label: null });
     assert.equal((await rows('select id from gates where society_id = $1', [newSociety])).length, 1);
-    assert.equal((await rows('select id from accounts where society_id = $1', [newSociety])).length, 13);
+    assert.equal((await rows('select id from accounts where society_id = $1', [newSociety])).length, 14);
     assert.equal((await rows('select state_code from societies where id = $1', [newSociety]))[0].state_code, 'GJ');
   });
   await as(ids.zoya, async () => assert.equal((await rows('select id from societies where id = $1', [newSociety])).length, 0));
@@ -1119,4 +1119,150 @@ test('one-off charges are issued and posted at once; the committee sees every fl
 test('invoice numbers restart each financial year (April to March)', async () => {
   const fy = await rows(`select financial_year('2028-03-31') as a, financial_year('2028-04-01') as b, financial_year('2027-12-01') as c`);
   assert.deepEqual(fy[0], { a: '2027-28', b: '2028-29', c: '2027-28' });
+});
+
+// ---------------------------------------------------------------------------
+// Sprint 7: payments. Society: Sunrise Heights after the sprint-6 bills.
+// A-101 owes 15,313 (5,000 opening + bill INV/…/0001 of 10,313); Meera lives there.
+// ---------------------------------------------------------------------------
+const s7 = {};
+const asService = async (fn) => {
+  await db.query('begin');
+  try {
+    await db.query('set local role service_role');
+    const out = await fn();
+    await db.query('commit');
+    return out;
+  } catch (err) {
+    await db.query('rollback');
+    throw err;
+  }
+};
+const flat = async (n) => (await one(`select id from units where society_id = $1 and number = $2`, [newSociety, n])).id;
+const balanceOf = async (unit) => Number((await as(s1ids.priya, () => one('select unit_balance($1) as b', [unit]))).b);
+
+test('online payment needs the society\'s own merchant account; fees are shown before paying', async () => {
+  s7.a101 = await flat('101');
+  s7.shop = await flat('Shop 1');
+  await as(s1ids.meera, () => assert.rejects(
+    db.query(`select * from start_online_payment($1, 100000, 'upi')`, [s7.a101]), /not set up for this society/));
+
+  await db.query(`insert into payment_accounts (society_id, merchant_account_id, status) values ($1, 'acc_TEST123', 'active')`, [newSociety]);
+  await commitAs(s1ids.priya, () => db.query('update societies set card_fee_bp = 200 where id = $1', [newSociety]));
+
+  const upi = await commitAs(s1ids.meera, () => one(`select * from start_online_payment($1, 1031300, 'upi')`, [s7.a101]));
+  assert.deepEqual([Number(upi.fee_paise), Number(upi.total_paise), upi.merchant_account_id], [0, 1031300, 'acc_TEST123']);
+  const card = await commitAs(s1ids.meera, () => one(`select * from start_online_payment($1, 1000000, 'card')`, [s7.a101]));
+  assert.deepEqual([Number(card.fee_paise), Number(card.total_paise)], [20000, 1020000]); // 2% passed on
+  s7.upi = upi.payment_id;
+  s7.card = card.payment_id;
+
+  for (const [user, args, why] of [
+    [s1ids.priya, `'${s7.a101}', 1000, 'upi'`, /your own flat/],
+    [s1ids.meera, `'${s7.a101}', 1000, 'cash'`, /choose UPI, card or net banking/],
+    [s1ids.meera, `'${s7.a101}', 50, 'upi'`, /between ₹1 and ₹10,00,000/],
+  ]) {
+    await as(user, () => assert.rejects(db.query(`select * from start_online_payment(${args})`), why));
+  }
+});
+
+test('the webhook records a payment once, with a receipt, and settles the oldest bill first', async () => {
+  await asService(async () => {
+    await db.query(`select attach_gateway_order($1, 'plink_1')`, [s7.upi]);
+    await db.query(`select attach_gateway_order($1, 'plink_2')`, [s7.card]);
+  });
+  const p = await asService(() => one(`select * from record_gateway_payment('plink_1', 'pay_1', 'captured', 1031300, 0)`));
+  assert.equal(p.status, 'captured');
+  assert.match(p.receipt_number, /^RCP\/\d{4}-\d{2}\/0001$/);
+  // A retried webhook changes nothing.
+  assert.equal((await asService(() => one(`select * from record_gateway_payment('plink_1', 'pay_1', 'captured', 1031300, 0)`))).receipt_number, p.receipt_number);
+  assert.equal(await balanceOf(s7.a101), 500000); // the opening 5,000 remains
+  await as(s1ids.meera, async () => {
+    assert.deepEqual(await rows(`select status, paid_paise from invoices where unit_id = $1`, [s7.a101]),
+      [{ status: 'paid', paid_paise: '1031300' }]);
+    assert.equal((await rows('select payment_id from payment_allocations')).length, 1);
+  });
+
+  // The amount charged must match what was asked (amount + the passed-on fee).
+  await assert.rejects(asService(() => db.query(`select record_gateway_payment('plink_2', 'pay_2', 'captured', 1000000, 0)`)), /charged 1000000 but expected 1020000/);
+  const c = await asService(() => one(`select * from record_gateway_payment('plink_2', 'pay_2', 'captured', 1020000, 20000)`));
+  assert.equal(c.status, 'captured');
+  assert.equal(await balanceOf(s7.a101), -500000); // 5,000 paid in advance
+
+  await assert.rejects(asService(() => db.query(`select record_gateway_payment('nope', 'x', 'captured', 1, 0)`)), /no payment for order/);
+  await as(s1ids.priya, () => assert.rejects(db.query(`select record_gateway_payment('plink_1', 'x', 'captured', 1, 0)`), /permission denied/));
+});
+
+test('a fee the society absorbs is booked as bank charges; failed payments are not posted', async () => {
+  const nb = await commitAs(s1ids.meera, () => one(`select * from start_online_payment($1, 50000, 'netbanking')`, [s7.a101]));
+  assert.equal(Number(nb.fee_paise), 0);
+  await asService(() => db.query(`select attach_gateway_order($1, 'plink_3')`, [nb.payment_id]));
+  await asService(() => db.query(`select record_gateway_payment('plink_3', 'pay_3', 'captured', 50000, 590)`));
+  const lines = await rows(`
+    select a.code, l.debit_paise::int as dr, l.credit_paise::int as cr
+    from journal_lines l join journal_entries e on e.id = l.entry_id join accounts a on a.id = l.account_id
+    where e.source_id = $1 order by a.code`, [nb.payment_id]);
+  assert.deepEqual(lines, [
+    { code: '1100', dr: 49410, cr: 0 },
+    { code: '1200', dr: 0, cr: 50000 },
+    { code: '5500', dr: 590, cr: 0 },
+  ]);
+
+  const f = await commitAs(s1ids.meera, () => one(`select * from start_online_payment($1, 70000, 'upi')`, [s7.a101]));
+  await asService(() => db.query(`select attach_gateway_order($1, 'plink_4')`, [f.payment_id]));
+  const failed = await asService(() => one(`select * from record_gateway_payment('plink_4', 'pay_4', 'failed', 0, 0, 'Bank declined')`));
+  assert.deepEqual([failed.status, failed.receipt_number, failed.failure_reason], ['failed', null, 'Bank declined']);
+  assert.equal((await rows(`select id from journal_entries where source_id = $1`, [f.payment_id])).length, 0);
+});
+
+test('the office records cheques and cash; the money settles the oldest bills', async () => {
+  for (const [args, why] of [
+    [`'${s7.shop}', 250000, 'cheque', '', current_date`, /cheque number or transfer reference/],
+    [`'${s7.shop}', 250000, 'cash', null, current_date + 1`, /last 90 days/],
+    [`'${s7.shop}', 250000, 'upi', null, current_date`, /cash, cheque or bank transfer/],
+  ]) {
+    await as(s1ids.priya, () => assert.rejects(db.query(`select record_offline_payment(${args})`), why));
+  }
+  await as(s1ids.meera, () => assert.rejects(
+    db.query(`select record_offline_payment($1, 1000, 'cash', null, current_date)`, [s7.a101]), /not found in your society/));
+
+  const chq = await commitAs(s1ids.priya, () => one(
+    `select * from record_offline_payment($1, 250000, 'cheque', 'CHQ 123456', current_date - 2)`, [s7.shop]));
+  assert.equal(chq.status, 'captured');
+  assert.equal(chq.reference, 'CHQ 123456');
+  await as(s1ids.priya, async () => {
+    const invs = await rows(`select total_paise::int as t, paid_paise::int as p, status from invoices where unit_id = $1 order by due_date`, [s7.shop]);
+    // The one-off charge falls due first, so it is settled first.
+    assert.deepEqual(invs.map((i) => [i.t, i.p, i.status]), [[100000, 100000, 'paid'], [150000, 150000, 'paid']]);
+  });
+  assert.equal(await balanceOf(s7.shop), 0);
+  const cash = await commitAs(s1ids.priya, () => one(`select * from record_offline_payment($1, 20000, 'cash', null, current_date)`, [s7.shop]));
+  const cashLine = await one(`select a.code from journal_lines l join journal_entries e on e.id = l.entry_id join accounts a on a.id = l.account_id
+                              where e.source_id = $1 and l.debit_paise > 0`, [cash.id]);
+  assert.equal(cashLine.code, '1150'); // cash in hand, not the bank
+});
+
+test('an advance is used up by the next bill as soon as it is issued', async () => {
+  const run = await commitAs(s1ids.priya, () => one(`select * from create_invoice_run($1, '2027-07-01', 1, '2027-07-15')`, [newSociety]));
+  await commitAs(s1ids.priya, () => db.query('select issue_invoice_run($1)', [run.id]));
+  await as(s1ids.meera, async () => {
+    const july = await one(`select total_paise::int as t, paid_paise::int as p, status from invoices where run_id = $1`, [run.id]);
+    assert.deepEqual([july.p, july.status], [july.t, 'paid']);
+  });
+  // Meera had paid 5,500 ahead (5,000 by card + 500 by net banking); July's bill is taken from that.
+  assert.equal(await balanceOf(s7.a101), -550000 + 343800);
+});
+
+test('residents see their own payments; nobody else\'s', async () => {
+  await as(s1ids.meera, async () => {
+    const mine = await rows(`select method, status from payments order by created_at`);
+    assert.deepEqual(mine.map((p) => p.method), ['upi', 'card', 'netbanking', 'upi']);
+  });
+  await as(ids.asha, async () => assert.equal((await rows('select id from payments where society_id = $1', [newSociety])).length, 0));
+});
+
+test('residents can ask whether online payment is set up; outsiders get no answer', async () => {
+  assert.equal((await as(s1ids.meera, () => one('select online_payment_ready($1) as r', [newSociety]))).r, true);
+  assert.equal((await as(ids.asha, () => one('select online_payment_ready($1) as r', [ids.s1]))).r, false);
+  assert.equal((await as(ids.asha, () => one('select online_payment_ready($1) as r', [newSociety]))).r, false);
 });
